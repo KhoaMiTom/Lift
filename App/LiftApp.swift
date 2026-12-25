@@ -1,13 +1,10 @@
 import SwiftUI
 import WebKit
-import UserNotifications
 import WidgetKit
 
 @main
 struct LiftApp: App {
-    init() {
-        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
-    }
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
@@ -16,6 +13,7 @@ struct LiftApp: App {
                 .background(Color.black.ignoresSafeArea())
                 .preferredColorScheme(.dark)
         }
+        .onChange(of: phase) { if $0 == .background { Store.shared.flushMirror() } }
     }
 }
 

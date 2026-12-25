@@ -1,35 +1,59 @@
 import Foundation
 
-/// The small snapshot the app hands to the home-screen widget. The page builds it, the widget only reads it.
+/// What the app hands to the widget. It holds the whole plan rotation and the check-in history, not just today,
+/// so the widget can work out tomorrow by itself and never has to wait for the app to be opened.
 struct WidgetSnapshot: Codable {
     struct Item: Codable {
         var name: String
         var done: Bool
     }
 
-    struct Day: Codable {
-        var date: String   // yyyy-MM-dd, local time
-        var on: Bool       // checked in that day
+    struct Session: Codable {
+        var name: String
+        var items: [String]
     }
 
-    var date: String
-    var checkedIn: Bool
-    var month: String        // yyyy-MM, the month monthCount belongs to
-    var monthCount: Int      // days checked in during that month
-    var week: [Day]
-    var session: String
-    var items: [Item]
+    struct Last: Codable {
+        var date: String
+        var session: String
+    }
+
+    var date: String          // yyyy-MM-dd, the day `session` and `items` were written for
+    var checked: [String]     // days checked in, yyyy-MM-dd
+    var session: String       // the session the app showed on `date`
+    var items: [Item]         // its exercises with their done flags on `date`
+    var sessions: [Session]?  // every session in plan order
+    var last: Last?           // the last completed workout
+
+    /// The widget's view of one calendar day: today as the app saw it, or a later day worked out from the plan.
+    struct Day {
+        var checkedIn: Bool
+        var session: String
+        var items: [Item]
+        var done: Int { items.filter(\.done).count }
+        var progress: Double { checkedIn ? 1 : items.isEmpty ? 0 : Double(done) / Double(items.count) }
+    }
+
+    func day(_ key: String) -> Day {
+        let checkedIn = checked.contains(key)
+        if key <= date { return Day(checkedIn: checkedIn, session: session, items: items) }
+        // A later day: same rule the app uses. The session after the last completed one, nothing done yet.
+        let order = sessions ?? []
+        guard !order.isEmpty else { return Day(checkedIn: false, session: "", items: []) }
+        let after = (order.firstIndex { $0.name == last?.session } ?? -1) + 1
+        let next = order[after % order.count]
+        return Day(checkedIn: false, session: next.name, items: next.items.map { Item(name: $0, done: false) })
+    }
 
     static let sample = WidgetSnapshot(
-        date: "", checkedIn: true, month: "", monthCount: 12,
-        week: [],
-        session: "Push",
+        date: "", checked: [], session: "Push",
         items: [
             Item(name: "Bench Press", done: true),
             Item(name: "Overhead Press", done: true),
             Item(name: "Incline Dumbbell Press", done: false),
             Item(name: "Triceps Pushdown", done: false),
-        ]
+        ],
+        sessions: nil, last: nil
     )
 }
 

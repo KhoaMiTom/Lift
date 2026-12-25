@@ -21,19 +21,13 @@ final class Store {
     private let lock = NSLock()
     private var db: OpaquePointer?
     private var backupStatus: OSStatus = 0
+    private var mirrorDirty = false
+    private let mirrorQueue = DispatchQueue(label: "lift.mirror", qos: .utility)
 
     private lazy var library: [String: Any]? = {
         guard let url = Bundle.main.url(forResource: "exercises", withExtension: "json", subdirectory: "Web"),
               let data = try? Data(contentsOf: url) else { return nil }
         return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-    }()
-
-    private lazy var templates: [Any] = {
-        guard let url = Bundle.main.url(forResource: "templates", withExtension: "json", subdirectory: "Web"),
-              let data = try? Data(contentsOf: url),
-              let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let list = object["templates"] as? [Any] else { return [] }
-        return list
     }()
 
     private init() {
@@ -57,7 +51,6 @@ final class Store {
         for name in tables.keys {
             out[name] = read(name).filter { row in row.contains { cell in !cell.isEmpty } }
         }
-        out["templates"] = templates
         return out
     }
 
@@ -72,7 +65,24 @@ final class Store {
             }
         }
         try commit(clean)
-        mirror()
+        scheduleMirror()
+    }
+
+    /// The Keychain copy is a safety net, so it is written a moment after the last save, off the main thread.
+    private func scheduleMirror() {
+        lock.lock()
+        let first = !mirrorDirty
+        mirrorDirty = true
+        lock.unlock()
+        if first { mirrorQueue.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.mirror() } }
+    }
+
+    /// Called when the app leaves the screen, so a pending copy is not lost if iOS then stops the app.
+    func flushMirror() {
+        lock.lock()
+        let pending = mirrorDirty
+        lock.unlock()
+        if pending { mirror() }
     }
 
     private func open() {
@@ -151,6 +161,7 @@ final class Store {
     private func mirror() {
         lock.lock()
         defer { lock.unlock() }
+        mirrorDirty = false
         var snapshot: [String: [[String]]] = [:]
         for name in tables.keys {
             snapshot[name] = read(name)

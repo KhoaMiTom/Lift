@@ -1,14 +1,9 @@
 import SwiftUI
 import WidgetKit
 
-// MARK: - Look: black with neon green, heavy italic numbers. It turns solid neon when you are checked in.
-
-private let neon = Color(red: 0.843, green: 1.0, blue: 0.0)
-private let ink = Color.black
-private let white = Color.white
-private let track = Color(red: 0.18, green: 0.18, blue: 0.19)
-
-// MARK: - Dates
+private let green = Color(red: 0.188, green: 0.82, blue: 0.345)
+private let card = Color(red: 0.11, green: 0.11, blue: 0.118)
+private let dim = Color.white.opacity(0.6)
 
 enum WidgetDay {
     private static let keyFormat: DateFormatter = {
@@ -37,13 +32,18 @@ struct LiftProvider: TimelineProvider {
         completion(LiftEntry(date: Date(), snapshot: context.isPreview ? .sample : WidgetStore.read()))
     }
 
+    /// One entry now and one at each of the next midnights. The widget works out each new day from the snapshot,
+    /// so it rolls over on its own. The app only needs to run when something changes.
     func getTimeline(in context: Context, completion: @escaping (Timeline<LiftEntry>) -> Void) {
-        let now = Date()
-        let startOfToday = Calendar.current.startOfDay(for: now)
-        let midnight = Calendar.current.date(byAdding: .day, value: 1, to: startOfToday) ?? now.addingTimeInterval(3600)
-        let entry = LiftEntry(date: now, snapshot: WidgetStore.read())
-        // The app reloads the widget on every change; this only rolls it over at midnight.
-        completion(Timeline(entries: [entry], policy: .after(midnight)))
+        let calendar = Calendar.current, now = Date(), snapshot = WidgetStore.read()
+        let midnight = calendar.startOfDay(for: now)
+        var entries = [LiftEntry(date: now, snapshot: snapshot)]
+        for offset in 1...3 {
+            if let day = calendar.date(byAdding: .day, value: offset, to: midnight) {
+                entries.append(LiftEntry(date: day, snapshot: snapshot))
+            }
+        }
+        completion(Timeline(entries: entries, policy: .atEnd))
     }
 }
 
@@ -60,111 +60,139 @@ private extension View {
     }
 }
 
+private struct Ring: View {
+    let progress: Double
+    let line: CGFloat
+
+    var body: some View {
+        ZStack {
+            Circle().stroke(Color.white.opacity(0.14), lineWidth: line)
+            Circle()
+                .trim(from: 0, to: max(progress, 0.001))
+                .stroke(green, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                .rotationEffect(.degrees(-90))
+        }
+    }
+}
+
 struct LiftWidgetView: View {
     @Environment(\.widgetFamily) private var family
     let entry: LiftEntry
 
-    private var snap: WidgetSnapshot? { entry.snapshot }
-    /// The snapshot is from today. After midnight it is stale until the app is opened again.
-    private var fresh: Bool { snap?.date == WidgetDay.key(entry.date) }
-    private var checkedIn: Bool { fresh && (snap?.checkedIn ?? false) }
-    private var items: [WidgetSnapshot.Item] { fresh ? (snap?.items ?? []) : [] }
-    private var doneCount: Int { items.filter { $0.done }.count }
-    private var progress: Double { checkedIn ? 1 : (items.isEmpty ? 0 : Double(doneCount) / Double(items.count)) }
-
-    private var status: String {
-        if !fresh { return "Open Lift" }
-        if checkedIn { return "Checked in" }
-        if items.isEmpty { return "No plan yet" }
-        return "\(items.count - doneCount) to go"
-    }
-
-    // Colors flip together with the background.
-    private var main: Color { checkedIn ? ink : neon }
-    private var text: Color { checkedIn ? ink : white }
-    private var dim: Color { checkedIn ? ink.opacity(0.55) : Color(red: 0.66, green: 0.66, blue: 0.69) }
-    private var rail: Color { checkedIn ? ink.opacity(0.18) : track }
-    private var fill: Color { checkedIn ? ink : neon }
+    private var day: WidgetSnapshot.Day? { entry.snapshot?.day(WidgetDay.key(entry.date)) }
 
     var body: some View {
         Group {
-            if snap == nil {
-                empty
-            } else if family == .systemSmall {
-                small
+            if let day, !day.session.isEmpty {
+                switch family {
+                case .systemMedium: medium(day)
+                case .accessoryCircular: circular(day)
+                case .accessoryRectangular: rectangular(day)
+                default: small(day)
+                }
             } else {
-                medium
+                empty
             }
         }
-        .widgetBackground(checkedIn ? neon : ink)
+        .widgetBackground(isAccessory ? .clear : card)
     }
 
-    // MARK: pieces
+    private var isAccessory: Bool { family == .accessoryCircular || family == .accessoryRectangular }
+
+    private func status(_ day: WidgetSnapshot.Day) -> String {
+        day.checkedIn ? "Checked in" : "\(day.items.count - day.done) to go"
+    }
+
+    private func center(_ day: WidgetSnapshot.Day, size: CGFloat) -> some View {
+        Group {
+            if day.checkedIn {
+                Image(systemName: "checkmark").font(.system(size: size * 0.9, weight: .bold)).foregroundColor(green)
+            } else {
+                Text("\(day.done)").font(.system(size: size, weight: .bold, design: .rounded)).foregroundColor(.white)
+            }
+        }
+    }
 
     private var empty: some View {
-        Text("Open Lift")
-            .font(.system(size: 22, weight: .black).italic())
-            .foregroundColor(neon)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private func count(_ size: CGFloat) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 2) {
-            Text("\(doneCount)")
-                .font(.system(size: size, weight: .black).italic())
-                .foregroundColor(main)
-            if !items.isEmpty {
-                Text("/\(items.count)")
-                    .font(.system(size: size * 0.45, weight: .black).italic())
-                    .foregroundColor(dim)
+        VStack(spacing: 4) {
+            Text(entry.snapshot == nil ? "Open Lift once" : "No plan yet")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundColor(.white)
+            if entry.snapshot == nil {
+                Text(WidgetStore.status()).font(.system(size: 10)).foregroundColor(dim).lineLimit(3)
             }
         }
-        .minimumScaleFactor(0.6)
-        .lineLimit(1)
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private var bar: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Rectangle().fill(rail)
-                Rectangle().fill(fill).frame(width: geo.size.width * CGFloat(min(max(progress, 0), 1)))
-            }
-        }
-        .frame(height: 8)
-    }
-
-    private var statusText: some View {
-        Text(status)
-            .font(.system(size: 16, weight: .heavy))
-            .foregroundColor(text)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-    }
-
-    // MARK: layouts
-
-    private var small: some View {
+    private func small(_ day: WidgetSnapshot.Day) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            count(64)
+            ZStack {
+                Ring(progress: day.progress, line: 9)
+                center(day, size: 28)
+            }
+            .frame(width: 72, height: 72)
             Spacer(minLength: 6)
-            statusText
-            bar.padding(.top, 8)
+            Text(day.session).font(.system(size: 17, weight: .semibold)).foregroundColor(.white).lineLimit(1)
+            Text(status(day)).font(.system(size: 13)).foregroundColor(day.checkedIn ? green : dim)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private var medium: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            count(88)
-            Spacer(minLength: 6)
-            statusText
-            bar.padding(.top, 8)
+    private func medium(_ day: WidgetSnapshot.Day) -> some View {
+        HStack(alignment: .center, spacing: 18) {
+            VStack(alignment: .leading, spacing: 8) {
+                ZStack {
+                    Ring(progress: day.progress, line: 9)
+                    center(day, size: 30)
+                }
+                .frame(width: 84, height: 84)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(day.session).font(.system(size: 17, weight: .semibold)).foregroundColor(.white).lineLimit(1)
+                    Text(status(day)).font(.system(size: 13)).foregroundColor(day.checkedIn ? green : dim)
+                }
+            }
+            .frame(width: 110, alignment: .leading)
+            VStack(alignment: .leading, spacing: 7) {
+                ForEach(Array(day.items.prefix(4).enumerated()), id: \.offset) { _, item in
+                    HStack(spacing: 8) {
+                        Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: 16))
+                            .foregroundColor(item.done ? green : Color.white.opacity(0.3))
+                        Text(item.name)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(item.done ? dim : .white)
+                            .lineLimit(1)
+                    }
+                }
+                if day.items.count > 4 {
+                    Text("+\(day.items.count - 4) more").font(.system(size: 12)).foregroundColor(dim)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func circular(_ day: WidgetSnapshot.Day) -> some View {
+        Gauge(value: day.progress) {
+            Image(systemName: "dumbbell.fill")
+        } currentValueLabel: {
+            Text(day.checkedIn ? "✓" : "\(day.done)")
+        }
+        .gaugeStyle(.accessoryCircularCapacity)
+    }
+
+    private func rectangular(_ day: WidgetSnapshot.Day) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(day.session).font(.headline).lineLimit(1)
+            Text(day.checkedIn ? "Checked in" : "\(day.done) of \(day.items.count) done").font(.caption)
+            ProgressView(value: day.progress)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
-// MARK: - Widget
 
 @main
 struct LiftWidget: Widget {
@@ -175,7 +203,7 @@ struct LiftWidget: Widget {
             LiftWidgetView(entry: entry)
         }
         .configurationDisplayName("Lift")
-        .description("Check-in.")
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .description("Today's workout and check-in.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
