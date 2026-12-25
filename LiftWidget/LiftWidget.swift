@@ -1,8 +1,14 @@
 import SwiftUI
 import WidgetKit
 
-private let neon = Color(red: 0.843, green: 1.0, blue: 0.0)
-private let ink = Color(white: 0.067)
+private let lime = Color(red: 0.843, green: 1.0, blue: 0.0)
+private let limeInk = Color(red: 0.039, green: 0.047, blue: 0.0)
+private let surfaceDark = Color(red: 0.071, green: 0.071, blue: 0.082)
+private let surfaceChecked = Color(red: 0.090, green: 0.110, blue: 0.027)
+private let trackDark = Color(red: 0.145, green: 0.145, blue: 0.173)
+private let textPrimary = Color(red: 0.961, green: 0.961, blue: 0.969)
+private let textSecondary = Color(red: 0.612, green: 0.612, blue: 0.655)
+private let textTertiary = Color(red: 0.400, green: 0.400, blue: 0.443)
 
 enum WidgetDay {
     private static let keyFormat: DateFormatter = {
@@ -46,17 +52,19 @@ struct LiftProvider: TimelineProvider {
     }
 }
 
-// MARK: - Look: black with a neon score, flooded neon once you are checked in (the same rule as the app)
+// MARK: - Palette: obsidian dark + restrained acid-lime accent (matches Web/index.html)
 
 private struct Palette {
-    let bg, text, dim, accent, off: Color
+    let bg, text, dim, accent, off, badgeBg, border: Color
 
     init(checkedIn: Bool) {
-        bg = checkedIn ? neon : ink
-        text = checkedIn ? .black : .white
-        dim = checkedIn ? Color.black.opacity(0.55) : Color.white.opacity(0.55)
-        accent = checkedIn ? .black : neon
-        off = checkedIn ? Color.black.opacity(0.18) : Color.white.opacity(0.14)
+        bg = checkedIn ? surfaceChecked : surfaceDark
+        text = textPrimary
+        dim = checkedIn ? lime.opacity(0.78) : textSecondary
+        accent = lime
+        off = checkedIn ? lime.opacity(0.18) : trackDark
+        badgeBg = checkedIn ? lime.opacity(0.16) : Color.white.opacity(0.08)
+        border = checkedIn ? lime.opacity(0.28) : Color.white.opacity(0.08)
     }
 }
 
@@ -71,26 +79,49 @@ private extension View {
     }
 }
 
-private func label(_ text: String, _ color: Color, size: CGFloat = 11) -> some View {
-    Text(text.uppercased())
-        .font(.system(size: size, weight: .bold, design: .monospaced))
-        .tracking(1)
-        .foregroundColor(color)
-        .lineLimit(1)
+private struct StatusPill: View {
+    let text: String
+    let checkedIn: Bool
+    let inProgress: Bool
+    let palette: Palette
+
+    var body: some View {
+        HStack(spacing: 4) {
+            if checkedIn {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 8.5, weight: .bold))
+            } else {
+                Circle()
+                    .fill(inProgress ? palette.accent : textTertiary)
+                    .frame(width: 5, height: 5)
+            }
+            Text(text)
+                .font(.system(size: 10.5, weight: .semibold))
+                .lineLimit(1)
+        }
+        .foregroundColor(checkedIn || inProgress ? palette.accent : textSecondary)
+        .padding(.horizontal, 7)
+        .padding(.vertical, 3.5)
+        .background(
+            Capsule()
+                .fill(checkedIn || inProgress ? lime.opacity(0.14) : palette.badgeBg)
+        )
+    }
 }
 
-/// One notch per exercise.
+/// Rounded segmented progress bar — one capsule per exercise.
 private struct Segments: View {
     let day: WidgetSnapshot.Day
     let palette: Palette
 
     var body: some View {
-        HStack(spacing: 2) {
+        HStack(spacing: 3) {
             ForEach(0..<max(day.items.count, 1), id: \.self) { i in
-                Rectangle().fill(day.checkedIn || i < day.done ? palette.accent : palette.off)
+                Capsule()
+                    .fill(day.checkedIn || i < day.done ? palette.accent : palette.off)
             }
         }
-        .frame(height: 6)
+        .frame(height: 5)
     }
 }
 
@@ -102,16 +133,38 @@ private struct Score: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 2) {
             Text("\(day.done)")
-                .font(.system(size: size, weight: .black))
-                .italic()
+                .font(.system(size: size, weight: .bold))
+                .monospacedDigit()
                 .foregroundColor(palette.accent)
             Text("/\(day.items.count)")
-                .font(.system(size: size * 0.38, weight: .black))
-                .italic()
-                .foregroundColor(palette.dim)
+                .font(.system(size: size * 0.44, weight: .semibold))
+                .monospacedDigit()
+                .foregroundColor(textTertiary)
         }
-        .minimumScaleFactor(0.6)
+        .minimumScaleFactor(0.65)
         .lineLimit(1)
+    }
+}
+
+private struct CheckSquare: View {
+    let done: Bool
+    let palette: Palette
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 4.5, style: .continuous)
+                .fill(done ? palette.accent : Color.white.opacity(0.06))
+                .frame(width: 15, height: 15)
+            if done {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 8.5, weight: .bold))
+                    .foregroundColor(limeInk)
+            } else {
+                RoundedRectangle(cornerRadius: 4.5, style: .continuous)
+                    .strokeBorder(palette.border, lineWidth: 1.2)
+                    .frame(width: 15, height: 15)
+            }
+        }
     }
 }
 
@@ -135,22 +188,34 @@ struct LiftWidgetView: View {
             }
             .widgetBackground(isAccessory ? .clear : palette.bg)
         } else {
-            empty.widgetBackground(isAccessory ? .clear : ink)
+            empty.widgetBackground(isAccessory ? .clear : surfaceDark)
         }
     }
 
-    private func status(_ day: WidgetSnapshot.Day) -> String {
-        day.checkedIn ? "Checked in" : "\(day.items.count - day.done) to go"
+    private func badgeText(_ day: WidgetSnapshot.Day) -> String {
+        if day.checkedIn { return "Done" }
+        return day.done > 0 ? "Active" : "Up next"
+    }
+
+    private func footerText(_ day: WidgetSnapshot.Day) -> String {
+        if day.checkedIn { return "Checked in" }
+        let left = max(day.items.count - day.done, 0)
+        return left == 0 ? "All done" : "\(left) remaining"
     }
 
     private var empty: some View {
         VStack(spacing: 6) {
-            Text(entry.snapshot == nil ? "OPEN LIFT ONCE" : "NO PLAN YET")
-                .font(.system(size: 13, weight: .black))
-                .italic()
-                .foregroundColor(neon)
+            Image(systemName: "dumbbell.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundColor(lime)
+            Text(entry.snapshot == nil ? "Open Lift once" : "No plan yet")
+                .font(.system(size: 13.5, weight: .semibold))
+                .foregroundColor(textPrimary)
             if entry.snapshot == nil {
-                Text(WidgetStore.status()).font(.system(size: 10)).foregroundColor(Color.white.opacity(0.55)).lineLimit(3)
+                Text(WidgetStore.status())
+                    .font(.system(size: 10.5))
+                    .foregroundColor(textSecondary)
+                    .lineLimit(3)
             }
         }
         .multilineTextAlignment(.center)
@@ -159,42 +224,81 @@ struct LiftWidgetView: View {
 
     private func small(_ day: WidgetSnapshot.Day, _ p: Palette) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            label(day.session, p.text)
-            Spacer(minLength: 0)
-            Score(day: day, palette: p, size: 66)
-            Spacer(minLength: 6)
+            HStack(spacing: 6) {
+                StatusPill(
+                    text: badgeText(day),
+                    checkedIn: day.checkedIn,
+                    inProgress: !day.checkedIn && day.done > 0,
+                    palette: p
+                )
+                Spacer(minLength: 0)
+            }
+            Text(day.session)
+                .font(.system(size: 16, weight: .bold))
+                .foregroundColor(p.text)
+                .lineLimit(1)
+                .padding(.top, 9)
+            Spacer(minLength: 4)
+            Score(day: day, palette: p, size: 42)
             Segments(day: day, palette: p)
-            label(status(day), p.dim, size: 10).padding(.top, 8)
+                .padding(.top, 7)
+            Text(footerText(day))
+                .font(.system(size: 11, weight: .medium))
+                .foregroundColor(p.dim)
+                .lineLimit(1)
+                .padding(.top, 6)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func medium(_ day: WidgetSnapshot.Day, _ p: Palette) -> some View {
-        HStack(alignment: .center, spacing: 18) {
+        HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 0) {
-                label(day.session, p.text)
-                Spacer(minLength: 0)
-                Score(day: day, palette: p, size: 66)
-                Spacer(minLength: 6)
+                StatusPill(
+                    text: badgeText(day),
+                    checkedIn: day.checkedIn,
+                    inProgress: !day.checkedIn && day.done > 0,
+                    palette: p
+                )
+                Text(day.session)
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundColor(p.text)
+                    .lineLimit(1)
+                    .padding(.top, 9)
+                Spacer(minLength: 4)
+                Score(day: day, palette: p, size: 42)
                 Segments(day: day, palette: p)
-                label(status(day), p.dim, size: 10).padding(.top, 8)
+                    .padding(.top, 7)
+                Text(footerText(day))
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(p.dim)
+                    .lineLimit(1)
+                    .padding(.top, 6)
             }
-            .frame(width: 120, alignment: .leading)
-            VStack(alignment: .leading, spacing: 8) {
+            .frame(width: 114, alignment: .leading)
+
+            Rectangle()
+                .fill(p.border)
+                .frame(width: 1)
+                .padding(.vertical, 4)
+
+            VStack(alignment: .leading, spacing: 9) {
                 ForEach(Array(day.items.prefix(4).enumerated()), id: \.offset) { _, item in
+                    let isDone = item.done || day.checkedIn
                     HStack(spacing: 8) {
-                        Rectangle()
-                            .fill(item.done || day.checkedIn ? p.accent : p.off)
-                            .frame(width: 12, height: 12)
+                        CheckSquare(done: isDone, palette: p)
                         Text(item.name)
-                            .font(.system(size: 14, weight: .bold))
-                            .foregroundColor(item.done ? p.dim : p.text)
-                            .strikethrough(item.done, color: p.dim)
+                            .font(.system(size: 12.5, weight: .medium))
+                            .foregroundColor(isDone ? textTertiary : p.text)
+                            .strikethrough(isDone, color: textTertiary)
                             .lineLimit(1)
                     }
                 }
                 if day.items.count > 4 {
-                    label("+\(day.items.count - 4) more", p.dim, size: 10)
+                    Text("+\(day.items.count - 4) more")
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundColor(textSecondary)
+                        .padding(.leading, 23)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -207,14 +311,18 @@ struct LiftWidgetView: View {
             Image(systemName: "dumbbell.fill")
         } currentValueLabel: {
             Text(day.checkedIn ? "✓" : "\(day.done)")
+                .monospacedDigit()
         }
         .gaugeStyle(.accessoryCircularCapacity)
     }
 
     private func rectangular(_ day: WidgetSnapshot.Day) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(day.session).font(.headline).lineLimit(1)
-            Text(day.checkedIn ? "Checked in" : "\(day.done) of \(day.items.count) done").font(.caption)
+            Text(day.session)
+                .font(.headline)
+                .lineLimit(1)
+            Text(day.checkedIn ? "Checked in" : "\(day.done) of \(day.items.count) done")
+                .font(.caption)
             ProgressView(value: day.progress)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
