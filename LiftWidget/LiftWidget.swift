@@ -1,9 +1,8 @@
 import SwiftUI
 import WidgetKit
 
-private let green = Color(red: 0.188, green: 0.82, blue: 0.345)
-private let card = Color(red: 0.11, green: 0.11, blue: 0.118)
-private let dim = Color.white.opacity(0.6)
+private let neon = Color(red: 0.843, green: 1.0, blue: 0.0)
+private let ink = Color(white: 0.067)
 
 enum WidgetDay {
     private static let keyFormat: DateFormatter = {
@@ -47,7 +46,19 @@ struct LiftProvider: TimelineProvider {
     }
 }
 
-// MARK: - Views
+// MARK: - Look: black with a neon score, flooded neon once you are checked in (the same rule as the app)
+
+private struct Palette {
+    let bg, text, dim, accent, off: Color
+
+    init(checkedIn: Bool) {
+        bg = checkedIn ? neon : ink
+        text = checkedIn ? .black : .white
+        dim = checkedIn ? Color.black.opacity(0.55) : Color.white.opacity(0.55)
+        accent = checkedIn ? .black : neon
+        off = checkedIn ? Color.black.opacity(0.18) : Color.white.opacity(0.14)
+    }
+}
 
 private extension View {
     @ViewBuilder
@@ -60,18 +71,47 @@ private extension View {
     }
 }
 
-private struct Ring: View {
-    let progress: Double
-    let line: CGFloat
+private func label(_ text: String, _ color: Color, size: CGFloat = 11) -> some View {
+    Text(text.uppercased())
+        .font(.system(size: size, weight: .bold, design: .monospaced))
+        .tracking(1)
+        .foregroundColor(color)
+        .lineLimit(1)
+}
+
+/// One notch per exercise.
+private struct Segments: View {
+    let day: WidgetSnapshot.Day
+    let palette: Palette
 
     var body: some View {
-        ZStack {
-            Circle().stroke(Color.white.opacity(0.14), lineWidth: line)
-            Circle()
-                .trim(from: 0, to: max(progress, 0.001))
-                .stroke(green, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+        HStack(spacing: 2) {
+            ForEach(0..<max(day.items.count, 1), id: \.self) { i in
+                Rectangle().fill(day.checkedIn || i < day.done ? palette.accent : palette.off)
+            }
         }
+        .frame(height: 6)
+    }
+}
+
+private struct Score: View {
+    let day: WidgetSnapshot.Day
+    let palette: Palette
+    let size: CGFloat
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 2) {
+            Text("\(day.done)")
+                .font(.system(size: size, weight: .black))
+                .italic()
+                .foregroundColor(palette.accent)
+            Text("/\(day.items.count)")
+                .font(.system(size: size * 0.38, weight: .black))
+                .italic()
+                .foregroundColor(palette.dim)
+        }
+        .minimumScaleFactor(0.6)
+        .lineLimit(1)
     }
 }
 
@@ -80,94 +120,81 @@ struct LiftWidgetView: View {
     let entry: LiftEntry
 
     private var day: WidgetSnapshot.Day? { entry.snapshot?.day(WidgetDay.key(entry.date)) }
+    private var isAccessory: Bool { family == .accessoryCircular || family == .accessoryRectangular }
 
     var body: some View {
-        Group {
-            if let day, !day.session.isEmpty {
+        if let day, !day.session.isEmpty {
+            let palette = Palette(checkedIn: day.checkedIn)
+            Group {
                 switch family {
-                case .systemMedium: medium(day)
+                case .systemMedium: medium(day, palette)
                 case .accessoryCircular: circular(day)
                 case .accessoryRectangular: rectangular(day)
-                default: small(day)
+                default: small(day, palette)
                 }
-            } else {
-                empty
             }
+            .widgetBackground(isAccessory ? .clear : palette.bg)
+        } else {
+            empty.widgetBackground(isAccessory ? .clear : ink)
         }
-        .widgetBackground(isAccessory ? .clear : card)
     }
-
-    private var isAccessory: Bool { family == .accessoryCircular || family == .accessoryRectangular }
 
     private func status(_ day: WidgetSnapshot.Day) -> String {
         day.checkedIn ? "Checked in" : "\(day.items.count - day.done) to go"
     }
 
-    private func center(_ day: WidgetSnapshot.Day, size: CGFloat) -> some View {
-        Group {
-            if day.checkedIn {
-                Image(systemName: "checkmark").font(.system(size: size * 0.9, weight: .bold)).foregroundColor(green)
-            } else {
-                Text("\(day.done)").font(.system(size: size, weight: .bold, design: .rounded)).foregroundColor(.white)
-            }
-        }
-    }
-
     private var empty: some View {
-        VStack(spacing: 4) {
-            Text(entry.snapshot == nil ? "Open Lift once" : "No plan yet")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundColor(.white)
+        VStack(spacing: 6) {
+            Text(entry.snapshot == nil ? "OPEN LIFT ONCE" : "NO PLAN YET")
+                .font(.system(size: 13, weight: .black))
+                .italic()
+                .foregroundColor(neon)
             if entry.snapshot == nil {
-                Text(WidgetStore.status()).font(.system(size: 10)).foregroundColor(dim).lineLimit(3)
+                Text(WidgetStore.status()).font(.system(size: 10)).foregroundColor(Color.white.opacity(0.55)).lineLimit(3)
             }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func small(_ day: WidgetSnapshot.Day) -> some View {
+    private func small(_ day: WidgetSnapshot.Day, _ p: Palette) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            ZStack {
-                Ring(progress: day.progress, line: 9)
-                center(day, size: 28)
-            }
-            .frame(width: 72, height: 72)
+            label(day.session, p.text)
+            Spacer(minLength: 0)
+            Score(day: day, palette: p, size: 66)
             Spacer(minLength: 6)
-            Text(day.session).font(.system(size: 17, weight: .semibold)).foregroundColor(.white).lineLimit(1)
-            Text(status(day)).font(.system(size: 13)).foregroundColor(day.checkedIn ? green : dim)
+            Segments(day: day, palette: p)
+            label(status(day), p.dim, size: 10).padding(.top, 8)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func medium(_ day: WidgetSnapshot.Day) -> some View {
+    private func medium(_ day: WidgetSnapshot.Day, _ p: Palette) -> some View {
         HStack(alignment: .center, spacing: 18) {
-            VStack(alignment: .leading, spacing: 8) {
-                ZStack {
-                    Ring(progress: day.progress, line: 9)
-                    center(day, size: 30)
-                }
-                .frame(width: 84, height: 84)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(day.session).font(.system(size: 17, weight: .semibold)).foregroundColor(.white).lineLimit(1)
-                    Text(status(day)).font(.system(size: 13)).foregroundColor(day.checkedIn ? green : dim)
-                }
+            VStack(alignment: .leading, spacing: 0) {
+                label(day.session, p.text)
+                Spacer(minLength: 0)
+                Score(day: day, palette: p, size: 66)
+                Spacer(minLength: 6)
+                Segments(day: day, palette: p)
+                label(status(day), p.dim, size: 10).padding(.top, 8)
             }
-            .frame(width: 110, alignment: .leading)
-            VStack(alignment: .leading, spacing: 7) {
+            .frame(width: 120, alignment: .leading)
+            VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(day.items.prefix(4).enumerated()), id: \.offset) { _, item in
                     HStack(spacing: 8) {
-                        Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                            .font(.system(size: 16))
-                            .foregroundColor(item.done ? green : Color.white.opacity(0.3))
+                        Rectangle()
+                            .fill(item.done || day.checkedIn ? p.accent : p.off)
+                            .frame(width: 12, height: 12)
                         Text(item.name)
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundColor(item.done ? dim : .white)
+                            .font(.system(size: 14, weight: .bold))
+                            .foregroundColor(item.done ? p.dim : p.text)
+                            .strikethrough(item.done, color: p.dim)
                             .lineLimit(1)
                     }
                 }
                 if day.items.count > 4 {
-                    Text("+\(day.items.count - 4) more").font(.system(size: 12)).foregroundColor(dim)
+                    label("+\(day.items.count - 4) more", p.dim, size: 10)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
