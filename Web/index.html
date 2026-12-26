@@ -1674,6 +1674,27 @@ body.typing .tabs { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- steps ---------- */
+.st-bar { height: 8px; margin-top: 14px; border-radius: 99px; background: var(--s2); overflow: hidden; }
+.st-bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--ac); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.6s var(--out); }
+.st-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
+.stb { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
+.stb em { display: flex; align-items: flex-end; width: 100%; height: 56px; }
+.stb em i { display: block; width: 100%; min-height: 3px; border-radius: 6px; background: var(--s3); transition: height 0.5s var(--out); }
+.stb[data-hit="1"] em i { background: var(--ac); }
+.stb span { color: var(--tx3); font-size: 11px; font-weight: 600; }
+.stb[data-now="1"] span { color: var(--tx); }
+.st-hint { margin: 14px 0 0; color: var(--tx2); font-size: 13px; line-height: 1.4; }
+.how { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: how; }
+.how li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; counter-increment: how; font-size: 15px; line-height: 1.4; }
+.how li::before { content: counter(how); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--s2); color: var(--ac); font-size: 13px; font-weight: 700; }
+.how small { display: block; margin-top: 2px; color: var(--tx2); font-size: 13px; }
+.how b { font-weight: 650; }
+.st-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 14px; }
+.st-field > span { color: var(--tx2); font-size: 12.5px; font-weight: 600; }
+.st-row { display: flex; gap: 8px; }
+.st-row .in { flex: 1; min-width: 0; }
 </style>
 </head>
 <body class="loading">
@@ -1714,6 +1735,17 @@ body.typing .tabs { display: none; }
         <div class="stat-cell"><b id="sMonth">0</b><span>This month</span></div>
         <div class="stat-cell"><b id="sStreak">0</b><span>Day streak</span></div>
       </div>
+    </div>
+
+    <div class="card" id="stCard">
+      <div class="card-head" style="margin-bottom:10px">
+        <h2>Steps</h2>
+        <button type="button" class="btn sm" id="stOpen">Set up</button>
+      </div>
+      <div class="w-val"><b id="stNum">–</b><small id="stGoalTxt"></small></div>
+      <div class="st-bar" aria-hidden="true"><i id="stFill"></i></div>
+      <div class="st-week" id="stWeek" aria-label="Steps, last 7 days"></div>
+      <p class="st-hint" id="stHint"></p>
     </div>
 
     <div class="card">
@@ -1832,6 +1864,16 @@ body.typing .tabs { display: none; }
       </div>
     </div>
     <div class="sgroup">
+      <h2 class="sgroup-title">Activity</h2>
+      <div class="scard">
+        <button type="button" class="srow" id="stRow">
+          <span class="srow-ic" data-ic="activity"></span>
+          <span class="srow-text"><strong>Steps</strong><small>Send your steps from Health with a shortcut</small></span>
+          <span class="srow-chev" data-ic="right"></span>
+        </button>
+      </div>
+    </div>
+    <div class="sgroup">
       <h2 class="sgroup-title">Data & Backup</h2>
       <div class="scard">
         <div class="srow">
@@ -1883,6 +1925,27 @@ body.typing .tabs { display: none; }
   </div>
   <ul class="tips" id="tips"></ul>
   <button type="button" class="btn pri wide" id="wGo">Get started</button>
+</dialog>
+
+<!-- STEPS SETUP SHEET -->
+<dialog class="sheet" id="stDlg" aria-labelledby="stt">
+  <div class="grabber" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="stt">Track steps</h2>
+    <button type="button" class="sheet-close" id="stClose" aria-label="Close"></button>
+  </div>
+  <ol class="how">
+    <li><div><b>Create a shortcut.</b><small>Open the Shortcuts app, tap +, and name it “Lift Steps”.</small></div></li>
+    <li><div><b>Read your steps.</b><small>Add “Find Health Samples”: Type is Steps, Start Date is today. Then add “Calculate Statistics” and choose Sum.</small></div></li>
+    <li><div><b>Send them to Lift.</b><small>Add “Open URLs”. Type the address below, then tap at the end and insert the Statistics result.</small></div></li>
+    <li><div><b>Run it once.</b><small>Allow access to Steps when iOS asks. Then add it to Automation (for example every day at 21:00) and turn on Run Immediately.</small></div></li>
+  </ol>
+  <label class="st-field"><span>Address</span>
+    <span class="st-row"><input class="in" id="stUrl" value="lift://steps?n=" readonly aria-label="Shortcut address"><button type="button" class="btn sm" id="stCopy">Copy</button></span>
+  </label>
+  <label class="st-field"><span>Daily goal</span>
+    <input class="in" type="number" id="stGoal" min="1000" max="100000" step="500" inputmode="numeric" aria-label="Daily step goal">
+  </label>
 </dialog>
 
 <!-- SESSION SWITCHER SHEET -->
@@ -2003,6 +2066,7 @@ const S = {
   byKey: new Map(), byName: new Map(),
   sessions: [], active: '', log: [], done: {}, progress: [], byDate: new Map(), swap: { date: '', ids: [] }, welcomed: false,
   group: '', query: '', cal: 0, selCal: '', edit: false, editing: null,
+  steps: {}, stepsAt: '', stepGoal: 10000,
 };
 
 /* ---------- helpers ---------- */
@@ -2045,7 +2109,7 @@ document.querySelectorAll('[data-ic]').forEach(el => el.append(icon(el.dataset.i
 $('calPrev').append(icon('left'));
 $('calNext').append(icon('right'));
 $('qx').append(icon('x'));
-['wClose', 'swClose', 'pClose', 'zClose'].forEach(id => $(id).append(icon('x')));
+['wClose', 'swClose', 'pClose', 'zClose', 'stClose'].forEach(id => $(id).append(icon('x')));
 $('zFail').prepend(icon('videoOff'));
 
 function call(fn, ...args) {
@@ -2148,7 +2212,7 @@ const Sheet = (() => {
   };
   return { open, close, attach };
 })();
-['welcome', 'switchDlg', 'pdlg', 'zoom'].forEach(id => Sheet.attach($(id)));
+['welcome', 'switchDlg', 'pdlg', 'zoom', 'stDlg'].forEach(id => Sheet.attach($(id)));
 
 /* ---------- saving ---------- */
 const swapIds = () => S.swap.date === todayKey() ? S.swap.ids : [];
@@ -2157,7 +2221,7 @@ const TABLES = {
   sessions: () => S.sessions.flatMap(s => s.items.length ? s.items.map(i => [s.name, i.id, i.name, i.sets, i.reps, i.note, i.alt, i.gender]) : [[s.name]]),
   done: () => Object.entries(S.done).flatMap(([k, ids]) => ids.map(id => [k, id])),
   log: () => S.log.map(l => [l.date, l.session]),
-  settings: () => [['gender', S.gender], ...(S.welcomed ? [['welcomed', 1]] : []), ...(swapIds().length ? [['swap', JSON.stringify(S.swap)]] : [])],
+  settings: () => [['gender', S.gender], ...(S.welcomed ? [['welcomed', 1]] : []), ...(swapIds().length ? [['swap', JSON.stringify(S.swap)]] : []), ...(Object.keys(S.steps).length ? [['steps', JSON.stringify(S.steps)], ['stepsAt', S.stepsAt]] : []), ...(S.stepGoal !== 10000 ? [['stepGoal', S.stepGoal]] : [])],
 };
 const pending = new Set();
 let chain = Promise.resolve(), flushTimer;
@@ -2249,6 +2313,7 @@ function setProgress(list) { S.progress = list; S.byDate = new Map(list.map(e =>
 function apply(d) {
   const set = Object.fromEntries(d.settings), rows = new Map();
   Object.assign(S, { lib: d.exercises, order: d.groups.map(g => g.name), gender: set.gender === 'female' ? 'female' : 'male', welcomed: set.welcomed === '1', swap: parseSwap(set.swap), done: {} });
+  loadSteps(set);
   indexLibrary();
   d.sessions.forEach(([session, id, name, sets, reps, note, alt, gender]) => {
     if (!session) return;
@@ -2276,6 +2341,7 @@ async function load() {
     renderAll();
     document.body.classList.remove('loading');
     if (!S.welcomed) Sheet.open($('welcome'));
+    pullSteps();
   } catch (e) {
     document.body.classList.remove('loading');
     $('today').replaceChildren(
@@ -2287,6 +2353,75 @@ async function load() {
     );
   } finally { S.loading = false; }
 }
+
+/* ---------- steps ----------
+   The Shortcuts app reads Health and opens lift://steps?n=8421. The app keeps the number until the page collects it. */
+function loadSteps(set) {
+  let saved = {};
+  try { saved = JSON.parse(set.steps || '{}') || {}; } catch (e) {}
+  S.steps = Object.fromEntries(Object.entries(saved).filter(([k, v]) => DATE_RE.test(k) && Number.isFinite(+v) && +v >= 0).map(([k, v]) => [k, Math.round(+v)]));
+  S.stepsAt = String(set.stepsAt || '');
+  const g = parseInt(set.stepGoal, 10);
+  S.stepGoal = g >= 1000 && g <= 100000 ? g : 10000;
+}
+
+/* Shortcuts can format the number for the phone's language: 8421, 8,421 or 8.421. All three mean eight thousand. */
+function parseSteps(raw) {
+  const t = String(raw == null ? '' : raw).replace(/\s/g, '');
+  let n = NaN;
+  if (/^\d{1,3}([.,]\d{3})+([.,]\d{1,2})?$/.test(t)) n = parseInt(t.replace(/[.,]\d{1,2}$/, '').replace(/[.,]/g, ''), 10);
+  else if (/^\d+([.,]\d+)?$/.test(t)) n = Math.round(parseFloat(t.replace(',', '.')));
+  return n >= 0 && n <= 200000 ? n : NaN;
+}
+
+function recordSteps(raw, date) {
+  const n = parseSteps(raw), key = DATE_RE.test(date) ? date : todayKey();
+  if (!(n >= 0) || key > todayKey()) return false;
+  S.steps[key] = n;
+  S.steps = Object.fromEntries(Object.keys(S.steps).sort().slice(-60).map(k => [k, S.steps[k]]));
+  S.stepsAt = new Date().toISOString();
+  persist('settings');
+  return true;
+}
+
+async function pullSteps() {
+  if (!S.ready) return;
+  let list = [];
+  try { list = await call('takeSteps'); } catch (e) { return; }
+  if (!Array.isArray(list) || !list.length) return;
+  const ok = list.filter(x => recordSteps(x.n, x.date)).length;
+  renderToday();
+  if (ok) { tap('success'); toast(`Steps updated: ${(S.steps[todayKey()] || 0).toLocaleString('en-US')}`); }
+  else toast('Couldn’t read the steps number');
+}
+window.addEventListener('lift-steps', pullSteps);
+
+function renderSteps() {
+  const key = todayKey(), has = Object.keys(S.steps).length > 0, n = S.steps[key], goal = S.stepGoal;
+  $('stOpen').textContent = has ? 'Setup' : 'Set up';
+  $('stNum').textContent = n == null ? '–' : n.toLocaleString('en-US');
+  $('stGoalTxt').textContent = `/ ${goal.toLocaleString('en-US')}`;
+  $('stFill').style.transform = `scaleX(${n == null ? 0 : Math.min(1, n / goal)})`;
+  $('stWeek').hidden = !has;
+  const days = Array.from({ length: 7 }, (_, i) => fromOrd(toOrd(key) - 6 + i)), top = Math.max(goal, ...days.map(k => S.steps[k] || 0));
+  $('stWeek').replaceChildren(...days.map(k => h('div', { class: 'stb', 'data-hit': (S.steps[k] || 0) >= goal ? 1 : 0, 'data-now': k === key ? 1 : 0, title: S.steps[k] == null ? '' : String(S.steps[k]) },
+    h('em', null, h('i', { style: `height:${S.steps[k] ? Math.max(5, S.steps[k] / top * 100) : 0}%` })),
+    h('span', null, DAYS[new Date(toOrd(k) * 864e5).getUTCDay()][0]))));
+  const at = S.stepsAt ? new Date(S.stepsAt) : null, when = at && !isNaN(at) ? at.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+  $('stHint').textContent = !has ? 'Not connected yet. Set up a shortcut to send your steps from Apple Health.' : n == null ? `No steps for today yet. Last update ${when}.` : `Updated ${when}. Steps change only when your shortcut runs.`;
+}
+$('stOpen').onclick = $('stRow').onclick = () => { $('stGoal').value = S.stepGoal; Sheet.open($('stDlg')); };
+$('stClose').onclick = () => Sheet.close();
+$('stGoal').addEventListener('change', () => {
+  const g = parseInt($('stGoal').value, 10);
+  if (!(g >= 1000 && g <= 100000)) { $('stGoal').value = S.stepGoal; toast('Goal must be between 1,000 and 100,000'); return; }
+  S.stepGoal = g; persist('settings'); renderSteps();
+});
+$('stCopy').onclick = async () => {
+  const f = $('stUrl');
+  try { await navigator.clipboard.writeText(f.value); toast('Copied'); }
+  catch (e) { f.select(); f.setSelectionRange(0, 99); toast(document.execCommand && document.execCommand('copy') ? 'Copied' : 'Press and hold to copy'); }
+};
 
 /* ---------- progress & widget ---------- */
 function saveEntry(raw) {
@@ -2329,6 +2464,7 @@ function renderToday() {
   const dt = new Date(toOrd(key) * 864e5);
   $('tDate').textContent = `${DAYS[dt.getUTCDay()]}, ${dt.getUTCDate()} ${MONTHS[dt.getUTCMonth()]}`;
 
+  renderSteps();
   const streak = calcStreak();
   put($('tBadges'),
     streak > 0 ? h('span', { class: 'badge ac' }, icon('flame'), `${streak}d streak`) : null);
@@ -3191,6 +3327,7 @@ document.addEventListener('visibilitychange', () => {
   if (S.day !== todayKey()) { S.day = todayKey(); S.selCal = S.day; S.active = nextName(); renderPlan(); }
   renderToday();
   if (S.view === 'plan') renderPlan();
+  pullSteps();
 });
 setTimeout(() => document.body.classList.remove('loading'), 6000);
 load();

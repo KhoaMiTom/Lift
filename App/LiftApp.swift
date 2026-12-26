@@ -12,6 +12,7 @@ struct LiftApp: App {
                 .ignoresSafeArea(.container)
                 .background(Color.black.ignoresSafeArea())
                 .preferredColorScheme(.dark)
+                .onOpenURL { _ = StepInbox.receive($0) }
         }
         .onChange(of: phase) { if $0 == .background { Store.shared.flushMirror() } }
     }
@@ -30,6 +31,7 @@ struct WebView: UIViewRepresentable {
         config.userContentController.addScriptMessageHandler(Bridge(), contentWorld: .page, name: "native")
         let web = WKWebView(frame: .zero, configuration: config)
         web.navigationDelegate = context.coordinator
+        StepInbox.web = web
         web.allowsLinkPreview = false
         web.isOpaque = false
         web.backgroundColor = .black
@@ -87,6 +89,32 @@ struct WebView: UIViewRepresentable {
     }
 }
 
+/// Steps sent by the Shortcuts app through lift://steps?n=8421 (optionally &date=yyyy-MM-dd).
+/// They wait here until the page collects them, so nothing is lost if the app was not running yet.
+@MainActor
+enum StepInbox {
+    private static let key = "stepInbox"
+    static weak var web: WKWebView?
+
+    @discardableResult
+    static func receive(_ url: URL) -> Bool {
+        guard url.scheme == "lift", url.host == "steps",
+              let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems else { return false }
+        let value = { (name: String) in items.first { $0.name == name }?.value ?? "" }
+        var list = UserDefaults.standard.array(forKey: key) as? [[String: String]] ?? []
+        list.append(["n": value("n"), "date": value("date")])
+        UserDefaults.standard.set(Array(list.suffix(20)), forKey: key)
+        web?.evaluateJavaScript("window.dispatchEvent(new Event('lift-steps'))")   // tell the page now if it is already running
+        return true
+    }
+
+    static func take() -> [[String: String]] {
+        let list = UserDefaults.standard.array(forKey: key) as? [[String: String]] ?? []
+        UserDefaults.standard.removeObject(forKey: key)
+        return list
+    }
+}
+
 @MainActor
 final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
     func userContentController(_ controller: WKUserContentController,
@@ -110,6 +138,8 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                     WidgetCenter.shared.reloadAllTimelines()
                 }
                 return (result, nil)
+            case "takeSteps":
+                return (StepInbox.take(), nil)
             case "haptic":
                 haptic(args.first as? String ?? "light")
                 return (nil, nil)

@@ -24,6 +24,9 @@ targets:
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        CFBundleURLTypes:
+          - CFBundleURLName: Lift.Lift
+            CFBundleURLSchemes: [lift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Lift.Lift
