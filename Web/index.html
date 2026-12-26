@@ -932,7 +932,7 @@ h2 {
   font-weight: 650;
 }
 
-.exs { display: grid; gap: 10px; }
+.exs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .ex {
   background: var(--s1);
   border: 1px solid var(--line);
@@ -1405,6 +1405,7 @@ dialog.sheet::backdrop { background: transparent; }
 
 .tips {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   margin: 0 0 22px;
   padding: 0;
@@ -1418,7 +1419,7 @@ dialog.sheet::backdrop { background: transparent; }
 .tips strong { display: block; font-size: 15px; font-weight: 650; }
 .tips small { display: block; font-size: 13px; color: var(--tx2); margin-top: 1px; }
 
-.form { display: grid; gap: 16px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 .field-label {
   display: block;
   margin: 0 0 7px;
@@ -1426,7 +1427,7 @@ dialog.sheet::backdrop { background: transparent; }
   font-weight: 600;
   color: var(--tx2);
 }
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 .presets {
   display: flex;
   flex-wrap: wrap;
@@ -1522,7 +1523,7 @@ dialog.sheet::backdrop { background: transparent; }
 .pk-i[aria-selected="true"] small { color: var(--ac); opacity: 0.8; }
 .pk-note { padding: 12px; color: var(--tx3); font-size: 13.5px; text-align: center; }
 
-.switch-list { display: grid; gap: 8px; }
+.switch-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .switch-item {
   display: flex;
   align-items: center;
@@ -1591,7 +1592,7 @@ dialog.sheet::backdrop { background: transparent; }
   inset: auto 0 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 4px 8px calc(6px + var(--bot));
   background: rgba(12, 12, 15, 0.9);
   -webkit-backdrop-filter: blur(22px);
