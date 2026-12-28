@@ -1657,6 +1657,8 @@ body.typing .tabs { display: none; }
 .ml-scan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
 .ml-scan-actions .btn { min-width: 0; padding-inline: 8px; }
 .ml-scan-actions svg.i { width: 18px; height: 18px; }
+.meal-preview { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s1); }
+.meal-preview img { display: block; width: 100%; max-height: 320px; border-radius: calc(var(--r-md) - 4px); object-fit: contain; }
 </style>
 </head>
 <body class="loading">
@@ -1959,12 +1961,14 @@ body.typing .tabs { display: none; }
   </div>
   <input type="file" id="mlCameraFile" accept="image/*" capture="environment" hidden>
   <input type="file" id="mlPhotoFile" accept="image/*" hidden>
+  <div class="meal-preview" id="mlPhotoPreview" hidden><img id="mlPreviewImage" alt="Selected meal photo preview"></div>
+  <div class="field"><label class="field-label" for="mlNote">Meal note / extra context for AI</label><textarea class="in note-input" id="mlNote" maxlength="500" placeholder="e.g. pork chop with sauce on the side; rice underneath"></textarea></div>
+  <button type="button" class="btn pri wide" id="mlAnalyze" hidden>Analyze photo</button>
   <div class="ai-status" id="mlAiStatus" role="status" aria-live="polite" aria-busy="false" hidden><span class="ai-spinner" aria-hidden="true"></span><span id="mlAiStatusText"></span></div>
   <div class="ai-note" id="mlAi" role="status" aria-live="polite" hidden></div>
   <div class="field" id="mlQuickWrap"><span class="field-label">Quick add</span><div class="qk" id="mlQuick"></div></div>
   <form class="form" id="mlForm" novalidate>
     <div class="field"><label class="field-label" for="mlName">Food</label><input class="in" id="mlName" maxlength="60" placeholder="For example: chicken rice" autocomplete="off"></div>
-    <div class="field"><label class="field-label" for="mlNote">Ghi chú món ăn / thông tin thêm cho AI</label><textarea class="in note-input" id="mlNote" maxlength="500" placeholder="Ví dụ: cơm có thêm sườn nướng, phần sốt để riêng; hoặc ghi chú riêng của bạn"></textarea></div>
     <div class="field"><label class="field-label" for="mlKcal">Calories (kcal)</label><input class="in" id="mlKcal" type="number" inputmode="numeric" min="0" max="5000" placeholder="0"></div>
     <div class="three">
       <div class="field"><label class="field-label" for="mlP">Protein g</label><input class="in" id="mlP" type="number" inputmode="decimal" min="0" max="500" placeholder="–"></div>
@@ -1999,7 +2003,7 @@ body.typing .tabs { display: none; }
     <button type="button" class="btn" id="aiTest" hidden>Test connection</button>
     <button type="button" class="btn danger" id="aiRemove" hidden>Remove key</button>
   </div>
-  <p class="st-hint" style="margin:14px 0 0">Ảnh món ăn và ghi chú bạn nhập sẽ được gửi tới OpenRouter cùng nhà cung cấp AI được chọn để phân tích. Không nhập thông tin cá nhân hoặc nhạy cảm.</p>
+  <p class="st-hint" style="margin:14px 0 0">Your meal photo and note are sent to OpenRouter and its selected AI provider for analysis. Do not include personal or sensitive information.</p>
 </dialog>
 
 <dialog class="sheet" id="kcGoalDlg" aria-labelledby="kgt">
@@ -2422,6 +2426,7 @@ const MEAL_DAYS = 120;
 const num = (v, max) => { const n = Math.round(parseFloat(String(v == null ? '' : v).replace(',', '.'))); return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
 const mealsOn = k => S.meals.filter(m => m.date === k);
 const yesterday = () => fromOrd(toOrd(todayKey()) - 1);
+let pendingMealImage = '';
 
 function loadNutrition(set, rows) {
   const k = parseInt(set.kcalGoal, 10), p = parseInt(set.proteinGoal, 10);
@@ -2481,6 +2486,7 @@ function renderCalories() {
 
 function openMeal(m) {
   S.mealEditing = m ? m.id : null;
+  pendingMealImage = '';
   $('mlt').textContent = m ? 'Edit food' : 'Add food';
   $('mlName').value = m ? m.name : '';
   $('mlKcal').value = m ? m.kcal : '';
@@ -2488,6 +2494,12 @@ function openMeal(m) {
   $('mlC').value = m && m.c != null ? m.c : '';
   $('mlF').value = m && m.f != null ? m.f : '';
   $('mlNote').value = m ? m.note || '' : '';
+  $('mlPreviewImage').removeAttribute('src');
+  $('mlPhotoPreview').hidden = true;
+  $('mlAnalyze').hidden = true;
+  $('mlAnalyze').disabled = false;
+  put($('mlScan'), icon('camera'), 'Take photo');
+  put($('mlChoose'), icon('library'), 'Choose photo');
   const quick = m ? [] : frequentFoods();
   $('mlQuickWrap').hidden = !quick.length;
   put($('mlQuick'), quick.map(q => h('button', { class: 'btn sm', onclick: () => {
@@ -2547,18 +2559,18 @@ async function shrink(file, max = 1024) {
     c.width = Math.max(1, Math.round(img.naturalWidth * k));
     c.height = Math.max(1, Math.round(img.naturalHeight * k));
     c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.82).split(',')[1];
+    return c.toDataURL('image/jpeg', 0.86).split(',')[1];
   } finally { URL.revokeObjectURL(url); }
 }
 
 function readAi(text) {
   let d;
-  try { d = JSON.parse(text); } catch (e) { throw new Error('AI trả lời không đúng định dạng. Hãy thử lại hoặc đổi model trong cài đặt AI.'); }
+  try { d = JSON.parse(text); } catch (e) { throw new Error('The AI returned an unexpected response. Try again or choose another model.'); }
   const items = (Array.isArray(d && d.items) ? d.items : []).map(i => ({
     name: String(i && i.name || '').trim().slice(0, 40), grams: num(i && i.grams, 5000), kcal: num(i && i.kcal, 5000),
     p: num(i && i.protein_g, 500), c: num(i && i.carbs_g, 500), f: num(i && i.fat_g, 500),
   })).filter(i => i.name && i.kcal != null).slice(0, 8);
-  if (!items.length) throw new Error('AI không nhận diện được món ăn trong ảnh. Hãy chụp rõ hơn hoặc thêm thông tin vào ghi chú.');
+  if (!items.length) throw new Error('No food was recognized. Try a clearer photo or add details in the note.');
   return { items, note: String(d.note || '').trim().slice(0, 160), confidence: ['low', 'medium', 'high'].includes(d.confidence) ? d.confidence : '' };
 }
 
@@ -2571,9 +2583,9 @@ function showAi({ items, note, confidence }) {
   $('mlC').value = any('c') ? sum('c') : '';
   $('mlF').value = any('f') ? sum('f') : '';
   put($('mlAi'),
-    h('h4', null, 'Ước tính của AI' + (confidence ? ` · độ tin cậy: ${{ low: 'thấp', medium: 'trung bình', high: 'cao' }[confidence]}` : '')),
+    h('h4', null, 'AI estimate' + (confidence ? ` · ${confidence} confidence` : '')),
     items.map(i => h('div', { class: 'ai-row' }, h('span', null, i.grams ? `${i.name} · ~${i.grams} g` : i.name), h('b', null, `${i.kcal} kcal`))),
-    h('p', null, (note ? note + ' ' : '') + 'Các chỉ số chỉ là ước tính từ ảnh; cân khẩu phần và kiểm tra thành phần để có số liệu chính xác hơn.'));
+    h('p', null, (note ? note + ' ' : '') + 'Nutrition values are estimates from the photo. Weigh portions and check ingredients for better accuracy.'));
   $('mlAi').hidden = false;
 }
 
@@ -2585,35 +2597,63 @@ function setAiStatus(message) {
 
 function showAiFailure(message, image) {
   $('mlAi').classList.add('error');
-  put($('mlAi'), h('h4', null, 'AI chưa phản hồi'), h('p', null, message),
-    image ? h('button', { class: 'btn sm', onclick: () => scanMeal(null, image) }, 'Thử lại') : null);
+  put($('mlAi'), h('h4', null, 'AI analysis failed'), h('p', null, message),
+    image ? h('button', { class: 'btn sm', onclick: () => scanMeal(image) }, 'Retry analysis') : null);
   $('mlAi').hidden = false;
 }
 
-async function scanMeal(file, image = '') {
+async function previewMeal(file) {
   if (S.aiBusy) return;
   S.aiBusy = true;
   $('mlScan').disabled = $('mlChoose').disabled = true;
-  put($('mlScan'), 'Analyzing…');
+  $('mlAnalyze').disabled = true;
+  pendingMealImage = '';
+  $('mlPhotoPreview').hidden = true;
+  $('mlAnalyze').hidden = true;
+  setAiStatus('Preparing photo preview…');
+  try {
+    pendingMealImage = await shrink(file, 1280);
+    $('mlPreviewImage').src = `data:image/jpeg;base64,${pendingMealImage}`;
+    $('mlPhotoPreview').hidden = false;
+    $('mlAnalyze').hidden = false;
+    $('mlAi').hidden = true;
+    $('mlAi').replaceChildren();
+    $('mlAi').classList.remove('error');
+    put($('mlScan'), icon('camera'), 'Retake photo');
+    put($('mlChoose'), icon('library'), 'Choose another');
+  } catch (e) {
+    toast((e && e.message) || 'Could not prepare this photo.');
+  } finally {
+    setAiStatus('');
+    S.aiBusy = false;
+    $('mlScan').disabled = $('mlChoose').disabled = false;
+    $('mlAnalyze').disabled = false;
+  }
+}
+
+async function scanMeal(image = pendingMealImage) {
+  if (S.aiBusy) return;
+  if (!image) { toast('Take or choose a photo first.'); return; }
+  S.aiBusy = true;
+  $('mlScan').disabled = $('mlChoose').disabled = $('mlAnalyze').disabled = true;
+  put($('mlAnalyze'), 'Analyzing…');
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
   $('mlAi').classList.remove('error');
-  setAiStatus(image ? 'Đang gửi ảnh tới AI…' : 'Đang chuẩn bị ảnh…');
+  setAiStatus('Sending photo to OpenRouter… Free models can take longer to respond.');
   const waitTimers = [];
   try {
-    if (!image) image = await shrink(file, 1280);
-    setAiStatus('Đang gửi ảnh tới AI… Model miễn phí có thể phản hồi chậm.');
     waitTimers.push(setTimeout(() => {
-      if (S.aiBusy) setAiStatus('AI vẫn đang phân tích ảnh. Hãy giữ Lift mở; ảnh và ghi chú chưa bị mất.');
+      if (S.aiBusy) setAiStatus('The AI is still analyzing. Keep Lift open; your photo and note are safe.');
     }, 12000));
     waitTimers.push(setTimeout(() => {
-      if (S.aiBusy) setAiStatus('Model miễn phí đang bận. Đang đợi phản hồi; nếu hết thời gian, bạn có thể nhấn Thử lại.');
+      if (S.aiBusy) setAiStatus('The free provider is busy. Still waiting; you can retry if the request times out.');
     }, 45000));
     const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel, $('mlNote').value.trim()));
     showAi(out);
     tap('success');
   } catch (e) {
-    const message = (e && e.message) || 'AI chưa phân tích được ảnh. Vui lòng thử lại.';
+    const message = (e && e.message) || 'Could not analyze this photo. Please try again.';
     showAiFailure(message, image);
     toast(message);
   }
@@ -2622,8 +2662,8 @@ async function scanMeal(file, image = '') {
     setAiStatus('');
     S.aiBusy = false;
     $('mlScan').disabled = $('mlChoose').disabled = false;
-    put($('mlScan'), icon('camera'), 'Take photo');
-    put($('mlChoose'), icon('library'), 'Choose photo');
+    $('mlAnalyze').disabled = false;
+    put($('mlAnalyze'), 'Analyze photo');
   }
 }
 
@@ -2641,9 +2681,10 @@ function pickMealPhoto(input) {
 }
 $('mlScan').onclick = () => pickMealPhoto($('mlCameraFile'));
 $('mlChoose').onclick = () => pickMealPhoto($('mlPhotoFile'));
+$('mlAnalyze').onclick = () => scanMeal();
 ['mlCameraFile', 'mlPhotoFile'].forEach(id => $(id).addEventListener('change', () => {
   const file = $(id).files[0];
-  if (file) scanMeal(file);
+  if (file) previewMeal(file);
 }));
 
 async function showAiState() {

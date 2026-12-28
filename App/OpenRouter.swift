@@ -131,9 +131,9 @@ enum OpenRouter {
                     try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 1_000_000_000)
                     continue
                 }
-                throw Failure(errorDescription: "Không kết nối được tới OpenRouter (\(error.localizedDescription)). Kiểm tra mạng rồi thử lại.")
+                throw Failure(errorDescription: "Couldn’t reach OpenRouter (\(error.localizedDescription)). Check your connection and try again.")
             } catch {
-                throw Failure(errorDescription: "Yêu cầu AI gặp lỗi mạng (\(error.localizedDescription)). Vui lòng thử lại.")
+                throw Failure(errorDescription: "The AI request failed due to a network error (\(error.localizedDescription)). Try again.")
             }
             let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
             if [500, 502, 503, 504, 524, 529].contains(status), attempt < 2 {
@@ -143,7 +143,7 @@ enum OpenRouter {
             guard (200..<300).contains(status) else { throw Failure(errorDescription: explain(status, result.0)) }
             return result.0
         }
-        throw Failure(errorDescription: "OpenRouter không phản hồi sau các lần thử lại. Hãy đợi một chút rồi thử lại.")
+        throw Failure(errorDescription: "OpenRouter did not respond after retries. Wait a moment and try again.")
     }
 
     private static func responseText(_ data: Data) throws -> String {
@@ -157,7 +157,7 @@ enum OpenRouter {
             let text = parts.compactMap { $0["text"] as? String }.joined()
             if !text.isEmpty { return text }
         }
-        throw Failure(errorDescription: "AI không trả nội dung phân tích. Hãy thử lại hoặc chụp ảnh rõ hơn.")
+        throw Failure(errorDescription: "The AI returned no analysis. Try again or use a clearer photo.")
     }
 
     private static func explain(_ status: Int, _ data: Data) -> String {
@@ -165,29 +165,30 @@ enum OpenRouter {
         let message = ((root?["error"] as? [String: Any])?["message"] as? String) ?? ""
         switch status {
         case 401, 403:
-            return message.isEmpty ? "OpenRouter từ chối API key hoặc quyền dùng model này. Hãy kiểm tra cài đặt AI." : "OpenRouter từ chối yêu cầu: " + String(message.prefix(150))
+            return message.isEmpty ? "OpenRouter rejected the API key or access to this model. Check AI settings." : "OpenRouter rejected the request: " + String(message.prefix(150))
         case 402:
-            return message.isEmpty ? "Model miễn phí hiện không xử lý được yêu cầu. Hãy thử lại sau." : "Model hiện không xử lý được yêu cầu: " + String(message.prefix(150))
+            return message.isEmpty ? "The free model could not handle the request. Try again later." : "The model could not handle the request: " + String(message.prefix(150))
         case 404:
-            return "Không tìm thấy model. Kiểm tra model ID trong cài đặt AI. " + String(message.prefix(110))
+            return "Model not found. Check the model ID in AI settings. " + String(message.prefix(110))
         case 429:
-            return message.isEmpty ? "Model miễn phí đang quá tải hoặc bị giới hạn lượt gọi. Hãy đợi một chút rồi thử lại." : "Model đang bận: " + String(message.prefix(140))
+            return message.isEmpty ? "The free model is busy or rate-limited. Wait a moment and try again." : "The model is busy: " + String(message.prefix(140))
         case 502, 503, 524, 529:
             return message.isEmpty
-                ? "Các model miễn phí đang bận hoặc chưa phản hồi. Ảnh và dữ liệu của bạn vẫn còn; hãy nhấn Thử lại sau."
-                : "Nhà cung cấp AI đang bận: " + String(message.prefix(140))
+                ? "The free AI providers are busy or not responding. Your photo and note are safe; retry shortly."
+                : "The AI provider is busy: " + String(message.prefix(140))
         case 500...599:
             return message.isEmpty
-                ? "OpenRouter trả lỗi \(status) sau khi thử lại. Hãy chờ một chút rồi thử lại."
-                : "OpenRouter lỗi \(status): " + String(message.prefix(140))
+                ? "OpenRouter returned error \(status) after retries. Wait a moment and try again."
+                : "OpenRouter error \(status): " + String(message.prefix(140))
         default:
-            return message.isEmpty ? "OpenRouter trả lỗi (\(status))." : "Yêu cầu bị từ chối: " + String(message.prefix(130))
+            return message.isEmpty ? "OpenRouter returned an error (\(status))." : "Request rejected: " + String(message.prefix(130))
         }
     }
 
     private static let prompt = """
     Bạn là trợ lý dinh dưỡng. Phân tích kỹ ảnh và chỉ liệt kê món ăn, đồ uống thực sự nhìn thấy.
-    Trả lời toàn bộ nội dung bằng tiếng Việt, gồm tên món và ghi chú; giữ nguyên các khóa JSON tiếng Anh bên dưới.
+    Toàn bộ nội dung trả lời phải bằng tiếng Việt, đặc biệt tên món trong items[].name và lời giải thích trong note. Ví dụ tên "grilled pork rice" phải trả là "cơm sườn nướng". Nếu món có tên nước ngoài, dùng tên gọi tiếng Việt phổ biến hoặc mô tả bằng tiếng Việt. Không viết phần giải thích bằng tiếng Anh.
+    Chỉ giữ nguyên các khóa JSON tiếng Anh bên dưới; không dịch tên khóa.
     Ước lượng riêng từng món: khẩu phần ăn được (gram hoặc ml), calo, protein, carbohydrate và chất béo. Dựa trên lượng thức ăn nhìn thấy và thành phần phổ biến của món Việt; không tự bịa nguyên liệu hoặc thể hiện số ước tính như số đo chính xác.
     Nếu không chắc món hoặc khẩu phần, chọn khoảng ước lượng hợp lý và giảm confidence. Nêu rõ các yếu tố khó nhìn như dầu, nước sốt, phần ăn bị che khuất trong note.
     Chỉ trả về một JSON object có các khóa "items", "confidence", "note".
