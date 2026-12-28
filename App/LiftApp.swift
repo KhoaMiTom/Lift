@@ -147,6 +147,19 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 guard let name = args.first as? String, !name.isEmpty, let url = link.url else { return (nil, "Missing shortcut name") }
                 guard await UIApplication.shared.open(url) else { return (nil, "Couldn’t open the Shortcuts app") }
                 return (nil, nil)
+            case "aiHasKey":
+                return (Gemini.hasKey(), nil)
+            case "aiSetKey":
+                try Gemini.setKey(args.first as? String ?? "")
+                return (nil, nil)
+            case "aiCheck":
+                try await Gemini.check(model: args.first as? String ?? "")
+                return (nil, nil)
+            case "aiAnalyze":
+                let image = args.count > 0 ? args[0] as? String ?? "" : ""
+                let mime = args.count > 1 ? args[1] as? String ?? "" : ""
+                let model = args.count > 2 ? args[2] as? String ?? "" : ""
+                return (try await Gemini.analyze(image: image, mime: mime, model: model), nil)
             case "takeSteps":
                 return (StepInbox.take(), nil)
             case "haptic":
