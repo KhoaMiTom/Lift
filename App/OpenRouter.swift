@@ -116,19 +116,31 @@ enum OpenRouter {
 
     private static func send(_ body: [String: Any]) async throws -> Data {
         guard let apiKey = key() else { throw Failure(errorDescription: "Add your OpenRouter API key in Settings first.") }
-        var request = URLRequest(url: endpoint)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        request.timeoutInterval = 60
-        for attempt in 0...2 {
+        guard let primary = body["model"] as? String else {
+            throw Failure(errorDescription: "No OpenRouter model was selected.")
+        }
+        let configured = [primary] + ((body["models"] as? [String]) ?? [])
+        var candidates: [String] = []
+        for model in configured where !candidates.contains(model) {
+            candidates.append(model)
+        }
+        var failures: [String] = []
+        for model in candidates {
+            var routedBody = body
+            routedBody["model"] = model
+            routedBody.removeValue(forKey: "models")
+            var request = URLRequest(url: endpoint)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+            request.httpBody = try JSONSerialization.data(withJSONObject: routedBody)
+            request.timeoutInterval = 60
             let result: (Data, URLResponse)
             do {
                 result = try await URLSession.shared.data(for: request)
             } catch let error as URLError {
-                if [URLError.timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed].contains(error.code), attempt < 2 {
-                    try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 1_000_000_000)
+                if [URLError.timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed].contains(error.code) {
+                    failures.append("\(model): \(error.localizedDescription)")
                     continue
                 }
                 throw Failure(errorDescription: "Couldn’t reach OpenRouter (\(error.localizedDescription)). Check your connection and try again.")
@@ -136,25 +148,35 @@ enum OpenRouter {
                 throw Failure(errorDescription: "The AI request failed due to a network error (\(error.localizedDescription)). Try again.")
             }
             let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
-            if [500, 502, 503, 504, 524, 529].contains(status), attempt < 2 {
-                try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 1_000_000_000)
+            if (200..<300).contains(status) {
+                do {
+                    _ = try responseText(result.0)
+                    return result.0
+                } catch {
+                    failures.append("\(model): \(error.localizedDescription)")
+                    continue
+                }
+            }
+            if [408, 429, 500, 502, 503, 504, 524, 529].contains(status) {
+                failures.append("\(model): \(explain(status, result.0))")
                 continue
             }
-            guard (200..<300).contains(status) else { throw Failure(errorDescription: explain(status, result.0)) }
-            return result.0
+            throw Failure(errorDescription: explain(status, result.0))
         }
-        throw Failure(errorDescription: "OpenRouter did not respond after retries. Wait a moment and try again.")
+        let details = failures.joined(separator: " | ")
+        throw Failure(errorDescription: "All free vision providers failed. Your photo and note are safe; retry shortly. " + String(details.prefix(240)))
     }
 
     private static func responseText(_ data: Data) throws -> String {
         let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
         let choice = (root?["choices"] as? [[String: Any]])?.first
         let message = choice?["message"] as? [String: Any]
-        if let text = message?["content"] as? String, !text.isEmpty {
-            return text
+        if let text = message?["content"] as? String {
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
         }
         if let parts = message?["content"] as? [[String: Any]] {
-            let text = parts.compactMap { $0["text"] as? String }.joined()
+            let text = parts.compactMap { $0["text"] as? String }.joined().trimmingCharacters(in: .whitespacesAndNewlines)
             if !text.isEmpty { return text }
         }
         throw Failure(errorDescription: "The AI returned no analysis. Try again or use a clearer photo.")

@@ -1882,7 +1882,7 @@ body.typing .tabs { display: none; }
         </div>
         <button type="button" class="srow" id="xDb">
           <span class="srow-ic" data-ic="upload"></span>
-          <span class="srow-text"><strong>Export database</strong><small>Full history, check-ins, weight, and plans</small></span>
+          <span class="srow-text"><strong>Export database</strong><small>Meals, nutrition, workouts, check-ins, and weight</small></span>
           <span class="srow-chev" data-ic="right"></span>
         </button>
         <button type="button" class="srow" id="iDb">
@@ -2295,17 +2295,21 @@ let chain = Promise.resolve(), flushTimer;
 function flush() {
   clearTimeout(flushTimer);
   if (!pending.size) return chain;
+  const names = [...pending];
   const batch = {};
-  pending.forEach(n => { batch[n] = TABLES[n](); });
-  pending.clear();
-  chain = chain.then(() => call('saveTables', batch)).catch(() => toast('Couldn’t save'));
-  return chain;
+  names.forEach(n => { batch[n] = TABLES[n](); pending.delete(n); });
+  const operation = chain.then(() => call('saveTables', batch));
+  chain = operation.catch(() => {
+    names.forEach(n => pending.add(n));
+    toast('Couldn’t save. Your changes are still pending; try saving again.');
+  });
+  return operation;
 }
 function persist(name) {
   if (!S.ready) return;
   pending.add(name);
   clearTimeout(flushTimer);
-  flushTimer = setTimeout(flush, 350);
+  flushTimer = setTimeout(() => { flush().catch(() => {}); }, 350);
 }
 
 const gkey = (g, n) => (g || '') + '|' + String(n || '').trim().toLowerCase();
@@ -2449,6 +2453,11 @@ function saveMeals() {
   persist('meals');
 }
 
+function saveMealsNow() {
+  saveMeals();
+  return flush();
+}
+
 function frequentFoods() {
   const by = new Map();
   S.meals.forEach(m => {
@@ -2502,9 +2511,11 @@ function openMeal(m) {
   put($('mlChoose'), icon('library'), 'Choose photo');
   const quick = m ? [] : frequentFoods();
   $('mlQuickWrap').hidden = !quick.length;
-  put($('mlQuick'), quick.map(q => h('button', { class: 'btn sm', onclick: () => {
-    S.meals.push({ id: uid(), date: todayKey(), name: q.name, kcal: q.kcal, p: q.p, c: q.c, f: q.f });
-    saveMeals(); Sheet.close(); renderToday(); tap('success'); toast(`Added ${q.name}`);
+  put($('mlQuick'), quick.map(q => h('button', { class: 'btn sm', onclick: async () => {
+    const id = uid();
+    S.meals.push({ id, date: todayKey(), name: q.name, kcal: q.kcal, p: q.p, c: q.c, f: q.f });
+    try { await saveMealsNow(); } catch (e) { S.meals = S.meals.filter(m => m.id !== id); return; }
+    Sheet.close(); renderToday(); tap('success'); toast(`Added ${q.name}`);
   } }, h('span', null, `${q.name} · ${q.kcal}`))));
   $('mlDelete').hidden = !m;
   $('mlScanActions').hidden = !!m;
@@ -2525,27 +2536,33 @@ $('mlName').addEventListener('change', () => {
   if (!q) return;
   $('mlKcal').value = q.kcal; $('mlP').value = q.p ?? ''; $('mlC').value = q.c ?? ''; $('mlF').value = q.f ?? '';
 });
-$('mlForm').addEventListener('submit', e => {
+$('mlForm').addEventListener('submit', async e => {
   e.preventDefault();
   const name = $('mlName').value.trim().slice(0, 60), note = $('mlNote').value.trim().slice(0, 500), p = num($('mlP').value, 500), c = num($('mlC').value, 500), f = num($('mlF').value, 500);
   let kcal = num($('mlKcal').value, 5000);
   if (kcal == null && $('mlKcal').value.trim() === '' && (p != null || c != null || f != null)) kcal = Math.round((p || 0) * 4 + (c || 0) * 4 + (f || 0) * 9);
   if (!name) { toast('Enter a food name'); $('mlName').focus(); return; }
   if (kcal == null || kcal <= 0) { toast('Enter calories between 1 and 5,000'); $('mlKcal').focus(); return; }
-  const editing = S.mealEditing, old = editing && S.meals.find(m => m.id === editing);
+  const editing = S.mealEditing || uid(), old = S.meals.find(m => m.id === editing);
   if (old) Object.assign(old, { name, kcal, p, c, f, note });
-  else S.meals.push({ id: uid(), date: todayKey(), name, kcal, p, c, f, note });
-  saveMeals(); Sheet.close(); renderToday(); tap('success'); toast(old ? 'Saved' : `Added ${name}`);
+  else S.meals.push({ id: editing, date: todayKey(), name, kcal, p, c, f, note });
+  S.mealEditing = editing;
+  try { await saveMealsNow(); } catch (e) { return; }
+  Sheet.close(); renderToday(); tap('success'); toast(old ? 'Saved' : `Added ${name}`);
 });
-twoTap($('mlDelete'), () => {
+twoTap($('mlDelete'), async () => {
+  const previous = S.meals;
   S.meals = S.meals.filter(m => m.id !== S.mealEditing);
-  saveMeals(); Sheet.close(); renderToday(); toast('Removed');
+  try { await saveMealsNow(); } catch (e) { S.meals = previous; return; }
+  Sheet.close(); renderToday(); toast('Removed');
 });
-$('kcCopy').onclick = () => {
+$('kcCopy').onclick = async () => {
   const src = mealsOn(yesterday());
   if (!src.length) { toast('Nothing logged yesterday'); return; }
+  const start = S.meals.length;
   src.forEach(m => S.meals.push({ ...m, id: uid(), date: todayKey() }));
-  saveMeals(); renderToday(); tap('success'); toast(`Copied ${plural(src.length, 'item')} from yesterday`);
+  try { await saveMealsNow(); } catch (e) { S.meals.splice(start); return; }
+  renderToday(); tap('success'); toast(`Copied ${plural(src.length, 'item')} from yesterday`);
 };
 
 put($('mlScan'), icon('camera'), 'Take photo');
@@ -2564,8 +2581,14 @@ async function shrink(file, max = 1024) {
 }
 
 function readAi(text) {
+  const raw = String(text || '').trim(), cleaned = raw.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let d;
-  try { d = JSON.parse(text); } catch (e) { throw new Error('The AI returned an unexpected response. Try again or choose another model.'); }
+  try { d = JSON.parse(cleaned); } catch (e) {
+    const start = cleaned.indexOf('{'), end = cleaned.lastIndexOf('}');
+    if (start < 0 || end <= start) throw new Error('The AI returned an unexpected response. Try again or choose another model.');
+    try { d = JSON.parse(cleaned.slice(start, end + 1)); }
+    catch (parseError) { throw new Error('The AI returned an unexpected response. Try again or choose another model.'); }
+  }
   const items = (Array.isArray(d && d.items) ? d.items : []).map(i => ({
     name: String(i && i.name || '').trim().slice(0, 40), grams: num(i && i.grams, 5000), kcal: num(i && i.kcal, 5000),
     p: num(i && i.protein_g, 500), c: num(i && i.carbs_g, 500), f: num(i && i.fat_g, 500),
@@ -2609,7 +2632,13 @@ async function previewMeal(file) {
   $('mlAnalyze').disabled = true;
   pendingMealImage = '';
   $('mlPhotoPreview').hidden = true;
+  $('mlPreviewImage').removeAttribute('src');
   $('mlAnalyze').hidden = true;
+  $('mlAi').hidden = true;
+  $('mlAi').replaceChildren();
+  $('mlAi').classList.remove('error');
+  put($('mlScan'), icon('camera'), 'Take photo');
+  put($('mlChoose'), icon('library'), 'Choose photo');
   setAiStatus('Preparing photo preview…');
   try {
     pendingMealImage = await shrink(file, 1280);
@@ -2640,14 +2669,14 @@ async function scanMeal(image = pendingMealImage) {
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
   $('mlAi').classList.remove('error');
-  setAiStatus('Sending photo to OpenRouter… Free models can take longer to respond.');
+  setAiStatus('Sending photo to OpenRouter… If this free model fails, Lift will try the other vision models.');
   const waitTimers = [];
   try {
     waitTimers.push(setTimeout(() => {
       if (S.aiBusy) setAiStatus('The AI is still analyzing. Keep Lift open; your photo and note are safe.');
     }, 12000));
     waitTimers.push(setTimeout(() => {
-      if (S.aiBusy) setAiStatus('The free provider is busy. Still waiting; you can retry if the request times out.');
+      if (S.aiBusy) setAiStatus('The free provider is slow; Lift will try other free models if it fails. You can retry if the request times out.');
     }, 45000));
     const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel, $('mlNote').value.trim()));
     showAi(out);
@@ -3610,8 +3639,12 @@ window.addEventListener('scroll', () => {
 }, { passive: true });
 
 async function showBackupInfo() {
-  let info = {};
-  try { info = await call('backupInfo'); } catch (e) {}
+  let info;
+  try { info = await call('backupInfo'); } catch (e) {
+    $('bkInfo').textContent = 'Backup status unavailable';
+    $('bkBadge').hidden = true;
+    return;
+  }
   const when = info.at ? new Date(info.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
   $('bkInfo').textContent = when ? `Last synced ${when}` : info.status ? 'Not available' : 'Not synced yet';
   $('bkBadge').hidden = !when;
@@ -3634,10 +3667,10 @@ $('fPlan').addEventListener('change', async () => {
   } catch (e) { toast('Invalid plan backup file'); }
 });
 $('xDb').onclick = async () => {
-  await flush();
+  try { await flush(); } catch (e) { toast('Couldn’t save pending changes, so no database backup was exported.'); return; }
   const tables = {};
   Object.keys(TABLES).forEach(n => { tables[n] = TABLES[n](); });
-  share(`lift-database-${todayKey()}.json`, JSON.stringify({ app: 'lift', type: 'database', version: 4, exportedAt: new Date().toISOString(), tables }), 'Couldn’t export database');
+  await share(`lift-database-${todayKey()}.json`, JSON.stringify({ app: 'lift', type: 'database', version: 4, exportedAt: new Date().toISOString(), tables }), 'Couldn’t export database');
 };
 $('iDb').onclick = () => $('fDb').click();
 $('fDb').addEventListener('change', async () => {
@@ -3653,7 +3686,7 @@ $('fDb').addEventListener('change', async () => {
     S.ready = false;
     await load();
     toast('Database restored');
-  } catch (e) { toast('Invalid database backup file'); }
+  } catch (e) { toast((e && e.message) || 'Invalid database backup file'); }
 });
 twoTap($('clearBtn'), () => { setProgress([]); persist('progress'); renderToday(); toast('Progress cleared'); });
 $('about').onclick = () => Sheet.open($('welcome'));
@@ -3719,7 +3752,7 @@ document.addEventListener('focusin', e => { if (e.target.matches('input:not([typ
 document.addEventListener('focusout', () => document.body.classList.remove('typing'));
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { flush(); return; }
+  if (document.hidden) { flush().catch(() => {}); return; }
   if (!S.ready) return;
   if (S.day !== todayKey()) { S.day = todayKey(); S.selCal = S.day; S.active = nextName(); renderPlan(); }
   renderToday();
