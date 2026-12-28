@@ -311,6 +311,7 @@ h2 {
   transition: border-color 0.15s, background-color 0.15s;
 }
 .in:focus { border-color: var(--ac); background: var(--s1); outline: 0; }
+.in.note-input { min-height: 82px; resize: vertical; }
 .in::placeholder { color: var(--tx3); }
 
 .seg {
@@ -1963,6 +1964,7 @@ body.typing .tabs { display: none; }
   <div class="field" id="mlQuickWrap"><span class="field-label">Quick add</span><div class="qk" id="mlQuick"></div></div>
   <form class="form" id="mlForm" novalidate>
     <div class="field"><label class="field-label" for="mlName">Food</label><input class="in" id="mlName" maxlength="60" placeholder="For example: chicken rice" autocomplete="off"></div>
+    <div class="field"><label class="field-label" for="mlNote">Ghi chú món ăn / thông tin thêm cho AI</label><textarea class="in note-input" id="mlNote" maxlength="500" placeholder="Ví dụ: cơm có thêm sườn nướng, phần sốt để riêng; hoặc ghi chú riêng của bạn"></textarea></div>
     <div class="field"><label class="field-label" for="mlKcal">Calories (kcal)</label><input class="in" id="mlKcal" type="number" inputmode="numeric" min="0" max="5000" placeholder="0"></div>
     <div class="three">
       <div class="field"><label class="field-label" for="mlP">Protein g</label><input class="in" id="mlP" type="number" inputmode="decimal" min="0" max="500" placeholder="–"></div>
@@ -1997,7 +1999,7 @@ body.typing .tabs { display: none; }
     <button type="button" class="btn" id="aiTest" hidden>Test connection</button>
     <button type="button" class="btn danger" id="aiRemove" hidden>Remove key</button>
   </div>
-  <p class="st-hint" style="margin:14px 0 0">Your meal photo is sent to OpenRouter and its selected AI provider. Review their privacy terms before uploading personal or sensitive photos.</p>
+  <p class="st-hint" style="margin:14px 0 0">Ảnh món ăn và ghi chú bạn nhập sẽ được gửi tới OpenRouter cùng nhà cung cấp AI được chọn để phân tích. Không nhập thông tin cá nhân hoặc nhạy cảm.</p>
 </dialog>
 
 <dialog class="sheet" id="kcGoalDlg" aria-labelledby="kgt">
@@ -2281,7 +2283,7 @@ const TABLES = {
   sessions: () => S.sessions.flatMap(s => s.items.length ? s.items.map(i => [s.name, i.id, i.name, i.sets, i.reps, i.note, i.alt, i.gender]) : [[s.name]]),
   done: () => Object.entries(S.done).flatMap(([k, ids]) => ids.map(id => [k, id])),
   log: () => S.log.map(l => [l.date, l.session]),
-  meals: () => S.meals.map(m => [m.date, m.id, m.name, m.kcal, m.p ?? '', m.c ?? '', m.f ?? '']),
+  meals: () => S.meals.map(m => [m.date, m.id, m.name, m.kcal, m.p ?? '', m.c ?? '', m.f ?? '', m.note ?? '']),
   settings: () => [['gender', S.gender], ...(S.welcomed ? [['welcomed', 1]] : []), ...(swapIds().length ? [['swap', JSON.stringify(S.swap)]] : []), ...(Object.keys(S.steps).length ? [['steps', JSON.stringify(S.steps)], ['stepsAt', S.stepsAt]] : []), ...(S.stepGoal !== 10000 ? [['stepGoal', S.stepGoal]] : []), ...(S.stepShortcut !== 'Lift Steps' ? [['stepShortcut', S.stepShortcut]] : []), ...(S.kcalGoal !== 2200 ? [['kcalGoal', S.kcalGoal]] : []), ...(S.proteinGoal ? [['proteinGoal', S.proteinGoal]] : []), ...(S.aiModel !== AI_MODEL ? [['aiModel', S.aiModel]] : [])],
 };
 const pending = new Set();
@@ -2427,7 +2429,7 @@ function loadNutrition(set, rows) {
   S.proteinGoal = p > 0 && p <= 500 ? p : 0;
   const savedModel = String(set.aiModel || '');
   S.aiModel = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+:free$/.test(savedModel) && savedModel.length <= 120 ? savedModel : AI_MODEL;
-  S.meals = (Array.isArray(rows) ? rows : []).map(([date, id, name, kcal, p, c, f]) => ({ date, id: id || uid(), name: String(name || '').trim().slice(0, 60), kcal: num(kcal, 5000), p: num(p, 500), c: num(c, 500), f: num(f, 500) }))
+  S.meals = (Array.isArray(rows) ? rows : []).map(([date, id, name, kcal, p, c, f, note]) => ({ date, id: id || uid(), name: String(name || '').trim().slice(0, 60), kcal: num(kcal, 5000), p: num(p, 500), c: num(c, 500), f: num(f, 500), note: String(note || '').slice(0, 500) }))
     .filter(m => DATE_RE.test(m.date) && m.name && m.kcal != null);
 }
 
@@ -2464,7 +2466,7 @@ function renderCalories() {
   put($('kcList'), list.map(m => {
     const parts = [m.p != null ? `P ${m.p}` : '', m.c != null ? `C ${m.c}` : '', m.f != null ? `F ${m.f}` : ''].filter(Boolean).join(' · ');
     return h('button', { class: 'kc-row', onclick: () => openMeal(m) },
-      h('span', { class: 'kc-name' }, h('strong', null, m.name), parts ? h('small', null, parts) : null),
+      h('span', { class: 'kc-name' }, h('strong', null, m.name), parts ? h('small', null, parts) : null, m.note ? h('small', null, m.note) : null),
       h('span', { class: 'kc-val' }, String(m.kcal), h('small', null, 'kcal')));
   }));
   $('kcEmpty').hidden = list.length > 0;
@@ -2485,6 +2487,7 @@ function openMeal(m) {
   $('mlP').value = m && m.p != null ? m.p : '';
   $('mlC').value = m && m.c != null ? m.c : '';
   $('mlF').value = m && m.f != null ? m.f : '';
+  $('mlNote').value = m ? m.note || '' : '';
   const quick = m ? [] : frequentFoods();
   $('mlQuickWrap').hidden = !quick.length;
   put($('mlQuick'), quick.map(q => h('button', { class: 'btn sm', onclick: () => {
@@ -2512,14 +2515,14 @@ $('mlName').addEventListener('change', () => {
 });
 $('mlForm').addEventListener('submit', e => {
   e.preventDefault();
-  const name = $('mlName').value.trim().slice(0, 60), p = num($('mlP').value, 500), c = num($('mlC').value, 500), f = num($('mlF').value, 500);
+  const name = $('mlName').value.trim().slice(0, 60), note = $('mlNote').value.trim().slice(0, 500), p = num($('mlP').value, 500), c = num($('mlC').value, 500), f = num($('mlF').value, 500);
   let kcal = num($('mlKcal').value, 5000);
   if (kcal == null && $('mlKcal').value.trim() === '' && (p != null || c != null || f != null)) kcal = Math.round((p || 0) * 4 + (c || 0) * 4 + (f || 0) * 9);
   if (!name) { toast('Enter a food name'); $('mlName').focus(); return; }
   if (kcal == null || kcal <= 0) { toast('Enter calories between 1 and 5,000'); $('mlKcal').focus(); return; }
   const editing = S.mealEditing, old = editing && S.meals.find(m => m.id === editing);
-  if (old) Object.assign(old, { name, kcal, p, c, f });
-  else S.meals.push({ id: uid(), date: todayKey(), name, kcal, p, c, f });
+  if (old) Object.assign(old, { name, kcal, p, c, f, note });
+  else S.meals.push({ id: uid(), date: todayKey(), name, kcal, p, c, f, note });
   saveMeals(); Sheet.close(); renderToday(); tap('success'); toast(old ? 'Saved' : `Added ${name}`);
 });
 twoTap($('mlDelete'), () => {
@@ -2550,12 +2553,12 @@ async function shrink(file, max = 1024) {
 
 function readAi(text) {
   let d;
-  try { d = JSON.parse(text); } catch (e) { throw new Error('Unexpected answer from OpenRouter. Try again.'); }
+  try { d = JSON.parse(text); } catch (e) { throw new Error('AI trả lời không đúng định dạng. Hãy thử lại hoặc đổi model trong cài đặt AI.'); }
   const items = (Array.isArray(d && d.items) ? d.items : []).map(i => ({
     name: String(i && i.name || '').trim().slice(0, 40), grams: num(i && i.grams, 5000), kcal: num(i && i.kcal, 5000),
     p: num(i && i.protein_g, 500), c: num(i && i.carbs_g, 500), f: num(i && i.fat_g, 500),
   })).filter(i => i.name && i.kcal != null).slice(0, 8);
-  if (!items.length) throw new Error('No food found in this photo.');
+  if (!items.length) throw new Error('AI không nhận diện được món ăn trong ảnh. Hãy chụp rõ hơn hoặc thêm thông tin vào ghi chú.');
   return { items, note: String(d.note || '').trim().slice(0, 160), confidence: ['low', 'medium', 'high'].includes(d.confidence) ? d.confidence : '' };
 }
 
@@ -2568,9 +2571,9 @@ function showAi({ items, note, confidence }) {
   $('mlC').value = any('c') ? sum('c') : '';
   $('mlF').value = any('f') ? sum('f') : '';
   put($('mlAi'),
-    h('h4', null, 'AI estimate' + (confidence ? ` · ${confidence} confidence` : '')),
+    h('h4', null, 'Ước tính của AI' + (confidence ? ` · độ tin cậy: ${{ low: 'thấp', medium: 'trung bình', high: 'cao' }[confidence]}` : '')),
     items.map(i => h('div', { class: 'ai-row' }, h('span', null, i.grams ? `${i.name} · ~${i.grams} g` : i.name), h('b', null, `${i.kcal} kcal`))),
-    h('p', null, (note ? note + ' ' : '') + 'This is an estimate. Check the numbers, then save.'));
+    h('p', null, (note ? note + ' ' : '') + 'Các chỉ số chỉ là ước tính từ ảnh; cân khẩu phần và kiểm tra thành phần để có số liệu chính xác hơn.'));
   $('mlAi').hidden = false;
 }
 
@@ -2580,13 +2583,14 @@ function setAiStatus(message) {
   $('mlAiStatus').setAttribute('aria-busy', message ? 'true' : 'false');
 }
 
-function showAiFailure(message) {
+function showAiFailure(message, image) {
   $('mlAi').classList.add('error');
-  put($('mlAi'), h('h4', null, 'AI analysis failed'), h('p', null, message));
+  put($('mlAi'), h('h4', null, 'AI chưa phản hồi'), h('p', null, message),
+    image ? h('button', { class: 'btn sm', onclick: () => scanMeal(null, image) }, 'Thử lại') : null);
   $('mlAi').hidden = false;
 }
 
-async function scanMeal(file) {
+async function scanMeal(file, image = '') {
   if (S.aiBusy) return;
   S.aiBusy = true;
   $('mlScan').disabled = $('mlChoose').disabled = true;
@@ -2594,24 +2598,27 @@ async function scanMeal(file) {
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
   $('mlAi').classList.remove('error');
-  setAiStatus('Preparing photo…');
-  let waitTimer;
+  setAiStatus(image ? 'Đang gửi ảnh tới AI…' : 'Đang chuẩn bị ảnh…');
+  const waitTimers = [];
   try {
-    const image = await shrink(file);
-    setAiStatus('Sending photo to OpenRouter…');
-    waitTimer = setTimeout(() => {
-      if (S.aiBusy) setAiStatus('Still waiting for a free AI provider. Keep Lift open while it finishes.');
-    }, 10000);
-    const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel));
+    if (!image) image = await shrink(file, 1280);
+    setAiStatus('Đang gửi ảnh tới AI… Model miễn phí có thể phản hồi chậm.');
+    waitTimers.push(setTimeout(() => {
+      if (S.aiBusy) setAiStatus('AI vẫn đang phân tích ảnh. Hãy giữ Lift mở; ảnh và ghi chú chưa bị mất.');
+    }, 12000));
+    waitTimers.push(setTimeout(() => {
+      if (S.aiBusy) setAiStatus('Model miễn phí đang bận. Đang đợi phản hồi; nếu hết thời gian, bạn có thể nhấn Thử lại.');
+    }, 45000));
+    const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel, $('mlNote').value.trim()));
     showAi(out);
     tap('success');
   } catch (e) {
-    const message = (e && e.message) || 'Couldn’t analyze this photo.';
-    showAiFailure(message);
+    const message = (e && e.message) || 'AI chưa phân tích được ảnh. Vui lòng thử lại.';
+    showAiFailure(message, image);
     toast(message);
   }
   finally {
-    clearTimeout(waitTimer);
+    waitTimers.forEach(clearTimeout);
     setAiStatus('');
     S.aiBusy = false;
     $('mlScan').disabled = $('mlChoose').disabled = false;

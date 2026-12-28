@@ -17,7 +17,7 @@ final class Store {
         let errorDescription: String?
     }
 
-    private let tables = ["progress": 3, "sessions": 8, "done": 2, "log": 2, "settings": 2]
+    private let tables = ["progress": 3, "sessions": 8, "done": 2, "log": 2, "meals": 8, "settings": 2]
     private let lock = NSLock()
     private var db: OpaquePointer?
     private var backupStatus: OSStatus = 0
