@@ -296,7 +296,7 @@ h2 {
 .icon-btn:disabled { opacity: 0.28; pointer-events: none; }
 
 .btn:active, .icon-btn:active, .pill-tab:active, .chip:active, .tab:active,
-.ck:active, .mini-ck:active, .cal-cell:active, .ex-main:active, .lrow-main:active,
+.ck:active, .cal-cell:active, .ex-main:active, .lrow-main:active,
 .srow:active, .rep-pill span:active, .preset:active {
   transform: scale(0.965);
   opacity: 0.85;
@@ -360,7 +360,7 @@ h2 {
 }
 .segs i[data-d="1"] { background: var(--ac); }
 
-/* ---------- today view ---------- */
+/* ---------- workout overview ---------- */
 .hero {
   background: var(--s1);
   border: 1px solid var(--line);
@@ -440,75 +440,6 @@ h2 {
   font-weight: 500;
 }
 .hero[data-on="1"] .hero-sub { color: rgba(215, 255, 0, 0.8); }
-
-.hero-list {
-  margin: 14px 0 0;
-  padding: 6px 0 0;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-}
-.hero[data-on="1"] .hero-list { border-top-color: rgba(215, 255, 0, 0.14); }
-.mini-ex {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  overflow: hidden;
-  min-height: 40px;
-  padding: 5px 4px;
-  border-radius: 10px;
-  text-align: left;
-  transition: background-color 0.14s;
-}
-.mini-ex:active { background: rgba(255, 255, 255, 0.04); }
-.mini-ck {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 7px;
-  border: 1.7px solid var(--tx3);
-  color: transparent;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.12s var(--out);
-}
-.mini-ck svg.i { width: 13px; height: 13px; stroke-width: 2.8; }
-.mini-ex[data-d="1"] .mini-ck {
-  background: var(--ac);
-  border-color: var(--ac);
-  color: var(--ac-ink);
-}
-.mini-ex-name {
-  flex: 1;
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 560;
-  color: var(--tx);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.mini-ex[data-d="1"] .mini-ex-name {
-  color: var(--tx3);
-  text-decoration: line-through;
-}
-.mini-ex-meta {
-  flex: none;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--tx2);
-  font-variant-numeric: tabular-nums;
-}
-.mini-more {
-  padding: 4px 4px 0 36px;
-  font-size: 12px;
-  font-weight: 550;
-  color: var(--tx3);
-}
 
 .hero-cta {
   margin-top: 16px;
@@ -1594,7 +1525,7 @@ dialog.sheet::backdrop { background: transparent; }
   inset: auto 0 0;
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 4px 8px calc(6px + var(--bot));
   background: rgba(12, 12, 15, 0.9);
   -webkit-backdrop-filter: blur(22px);
@@ -1632,6 +1563,17 @@ body.typing .tabs { display: none; }
 }
 .tab[aria-selected="true"] { color: var(--ac); }
 .tab[aria-selected="true"]::before { opacity: 1; transform: scaleX(1); }
+
+/* ---------- tab layout ---------- */
+.plan-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 2px 2px 0;
+}
+.plan-section-head + .fade-row { margin-top: 8px; }
+.plan-section-head + .fade-row .pills { padding-top: 4px; }
 
 /* ---------- toast ---------- */
 .toast {
@@ -1737,33 +1679,6 @@ body.typing .tabs { display: none; }
 </head>
 <body class="loading">
 <main>
-  <!-- TODAY -->
-  <section id="today" class="stack">
-    <header class="topbar">
-      <div class="topbar-left">
-        <span class="eyebrow" id="tDate"></span>
-        <h1>Lift</h1>
-      </div>
-      <div class="topbar-actions" id="tBadges"></div>
-    </header>
-
-    <div class="hero" id="hero" data-on="0">
-      <div class="hero-top">
-        <span class="badge" id="stamp"><span class="badge-dot"></span><span>Up next</span></span>
-        <button type="button" class="hero-switch" id="hSwitch" hidden>Switch</button>
-      </div>
-      <div class="hero-main">
-        <h2 class="hero-title" id="hName"></h2>
-        <div class="hero-score" aria-hidden="true"><b id="rNum">0</b><span id="rOf"></span></div>
-      </div>
-      <div class="segs" id="segs" aria-hidden="true"></div>
-      <p class="hero-sub" id="hSub"></p>
-      <div class="hero-list" id="hList" hidden></div>
-      <button type="button" class="btn pri wide hero-cta" id="go"></button>
-    </div>
-
-  </section>
-
   <!-- STATS -->
   <section id="stats" class="stack" hidden>
     <header class="topbar">
@@ -1875,16 +1790,34 @@ body.typing .tabs { display: none; }
   </section>
 
   <!-- PLAN -->
-  <section id="plan" hidden>
+  <section id="plan" class="stack">
     <header class="topbar">
       <div class="topbar-left">
-        <span class="eyebrow" id="pSmall"></span>
+        <span class="eyebrow" id="tDate"></span>
         <h1>Plan</h1>
       </div>
       <div class="topbar-actions">
+        <div class="topbar-actions" id="tBadges"></div>
         <button type="button" class="btn sm pill" id="pEdit">Edit</button>
       </div>
     </header>
+    <div class="hero" id="hero" data-on="0">
+      <div class="hero-top">
+        <span class="badge" id="stamp"><span class="badge-dot"></span><span>Up next</span></span>
+        <button type="button" class="hero-switch" id="hSwitch" hidden>Switch</button>
+      </div>
+      <div class="hero-main">
+        <h2 class="hero-title" id="hName"></h2>
+        <div class="hero-score" aria-hidden="true"><b id="rNum">0</b><span id="rOf"></span></div>
+      </div>
+      <div class="segs" id="segs" aria-hidden="true"></div>
+      <p class="hero-sub" id="hSub"></p>
+      <button type="button" class="btn pri wide hero-cta" id="go"></button>
+    </div>
+    <div class="plan-section-head">
+      <h2>Your sessions</h2>
+      <span class="eyebrow">Tap to switch</span>
+    </div>
     <div class="fade-row"><div class="pills" id="pills" role="tablist" aria-label="Sessions"></div></div>
     <div id="pbody"></div>
   </section>
@@ -2188,7 +2121,7 @@ body.typing .tabs { display: none; }
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MAX_SESSIONS = 7, GENDERS = ['female', 'male'], AI_MODEL = 'gemini-3.5-flash';
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MAX_SESSIONS = 7, GENDERS = ['female', 'male'], AI_MODEL = 'gemini-3.8-flash';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const REP_PRESETS = ['6', '8', '10', '12', '8-12', '10-15', '12-15'];
@@ -2222,7 +2155,7 @@ const P = {
 };
 
 const S = {
-  view: 'today', statsView: 'stats', ready: false, loading: false, day: '', lib: [], mine: [], order: [], groups: [], gender: 'male',
+  view: 'plan', statsView: 'stats', ready: false, loading: false, day: '', lib: [], mine: [], order: [], groups: [], gender: 'male',
   byKey: new Map(), byName: new Map(),
   sessions: [], active: '', log: [], done: {}, progress: [], byDate: new Map(), swap: { date: '', ids: [] }, welcomed: false,
   group: '', query: '', cal: 0, selCal: '', edit: false, editing: null,
@@ -2508,7 +2441,7 @@ async function load() {
     pullSteps();
   } catch (e) {
     document.body.classList.remove('loading');
-    $('today').replaceChildren(
+    $('plan').replaceChildren(
       h('div', { class: 'empty' },
         h('div', { class: 'empty-ic' }, icon('info')),
         h('h2', null, 'Couldn’t load data'),
@@ -2529,7 +2462,8 @@ function loadNutrition(set, rows) {
   const k = parseInt(set.kcalGoal, 10), p = parseInt(set.proteinGoal, 10);
   S.kcalGoal = k >= 800 && k <= 10000 ? k : 2200;
   S.proteinGoal = p > 0 && p <= 500 ? p : 0;
-  S.aiModel = /^[A-Za-z0-9._-]{3,80}$/.test(String(set.aiModel || '')) ? String(set.aiModel) : AI_MODEL;
+  const savedModel = String(set.aiModel || '');
+  S.aiModel = savedModel === 'gemini-3.5-flash' || !/^[A-Za-z0-9._-]{3,80}$/.test(savedModel) ? AI_MODEL : savedModel;
   S.meals = (Array.isArray(rows) ? rows : []).map(([date, id, name, kcal, p, c, f]) => ({ date, id: id || uid(), name: String(name || '').trim().slice(0, 60), kcal: num(kcal, 5000), p: num(p, 500), c: num(c, 500), f: num(f, 500) }))
     .filter(m => DATE_RE.test(m.date) && m.name && m.kcal != null);
 }
@@ -2923,31 +2857,6 @@ function renderToday() {
         ? `${total - n} ${total - n === 1 ? 'exercise' : 'exercises'} remaining`
         : plural(total, 'exercise');
 
-  const hList = $('hList');
-  if (cur && cur.items.length) {
-    hList.hidden = false;
-    const preview = cur.items.slice(0, 4);
-    put(hList,
-      ...preview.map(it => {
-        const done = isDone(it.id);
-        return h('button', {
-          class: 'mini-ex',
-          'data-d': done ? '1' : '0',
-          'aria-label': (done ? 'Mark not done: ' : 'Mark done: ') + shown(it, sw),
-          onclick: () => setDone(it.id, !done),
-        },
-          h('span', { class: 'mini-ck' }, icon('check')),
-          h('span', { class: 'mini-ex-name' }, shown(it, sw)),
-          h('span', { class: 'mini-ex-meta' }, `${it.sets}×${it.reps}`)
-        );
-      }),
-      cur.items.length > 4 ? h('div', { class: 'mini-more' }, `+${cur.items.length - 4} more in Plan`) : null
-    );
-  } else {
-    hList.hidden = true;
-    hList.replaceChildren();
-  }
-
   $('go').replaceChildren(
     !cur ? 'Create your plan' : on ? 'View workout' : n ? 'Open full workout' : 'Start workout',
     icon('right')
@@ -3163,7 +3072,10 @@ function drawChart() {
   box.replaceChildren(svg);
 }
 
-$('go').onclick = () => { if (!current()) S.edit = true; setView('plan'); };
+$('go').onclick = () => {
+  if (!current()) { S.edit = true; renderPlan(); }
+  $('pbody').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 /* ---------- media ---------- */
 const isVideo = u => /\.(mp4|m4v|mov|webm)$/i.test(u);
@@ -3253,7 +3165,6 @@ function setDone(id, on) {
     tap('success');
     toast('Workout complete — checked in');
     setTimeout(() => {
-      if (S.view === 'plan') setView('today');
       $('hero').classList.remove('pop'); void $('hero').offsetWidth; $('hero').classList.add('pop');
     }, 650);
   } else if (!should && was) {
@@ -3355,7 +3266,6 @@ function exRow(it, i, cur) {
 function renderPlan() {
   const cur = current(), next = nextName(), edit = S.edit && !!cur;
   const items = cur ? cur.items : [], done = items.filter(i => isDone(i.id)).length, body = $('pbody');
-  $('pSmall').textContent = next ? `Next · ${next}` : 'Workout rotation';
   const pEdit = $('pEdit');
   pEdit.textContent = S.edit ? 'Done' : 'Edit';
   pEdit.className = 'btn sm pill' + (S.edit ? ' pri' : '');
@@ -3727,9 +3637,8 @@ $('tips').append(...[
 
 /* ---------- navigation ---------- */
 const VIEWS = [
-  ['today', 'Today', 'activity'],
-  ['stats', 'Stats', 'stats'],
   ['plan', 'Plan', 'calendar'],
+  ['stats', 'Stats', 'stats'],
   ['library', 'Library', 'library'],
   ['settings', 'Settings', 'sliders'],
 ];
@@ -3767,8 +3676,8 @@ function setView(v) {
   VIEWS.forEach(([n]) => { $(n).hidden = n !== v; });
   $('tabs').querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
   if (v !== 'plan') S.edit = false;
-  if (v === 'today' || v === 'stats') renderToday();
-  if (v === 'plan') renderPlan();
+  if (v === 'stats') renderToday();
+  if (v === 'plan') { renderToday(); renderPlan(); }
   if (v === 'library') renderLibrary();
   if (v === 'settings') showBackupInfo();
   window.scrollTo({ top: 0 });

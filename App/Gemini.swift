@@ -58,11 +58,15 @@ enum Gemini {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONSerialization.data(withJSONObject: body(image: image, mime: mime))
         let data = try await send(request)
-        guard let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let candidate = (root["candidates"] as? [[String: Any]])?.first,
-              let parts = (candidate["content"] as? [String: Any])?["parts"] as? [[String: Any]],
-              let text = parts.compactMap({ $0["text"] as? String }).first else {
-            throw Failure(errorDescription: "Google couldn’t analyze this photo. Try another one.")
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        let candidate = (root?["candidates"] as? [[String: Any]])?.first
+        let parts = (candidate?["content"] as? [String: Any])?["parts"] as? [[String: Any]]
+        guard let text = parts?.compactMap({ $0["text"] as? String }).first else {
+            let reason = (root?["promptFeedback"] as? [String: Any])?["blockReason"] as? String
+            let finish = candidate?["finishReason"] as? String
+            let detail = reason ?? finish
+            throw Failure(errorDescription: detail.map { "Google returned no nutrition result (\($0)). Try another photo." }
+                ?? "Google returned an empty analysis. Try another photo.")
         }
         return text
     }
@@ -80,15 +84,24 @@ enum Gemini {
         var request = original
         request.setValue(apiKey, forHTTPHeaderField: "x-goog-api-key")
         request.timeoutInterval = 60
-        let result: (Data, URLResponse)
-        do {
-            result = try await URLSession.shared.data(for: request)
-        } catch {
-            throw Failure(errorDescription: "Couldn’t reach Google. Check your internet connection.")
+        for attempt in 0...2 {
+            let result: (Data, URLResponse)
+            do {
+                result = try await URLSession.shared.data(for: request)
+            } catch let error as URLError {
+                throw Failure(errorDescription: "Couldn’t reach Google (\(error.localizedDescription)). Check your connection and try again.")
+            } catch {
+                throw Failure(errorDescription: "Couldn’t reach Google (\(error.localizedDescription)). Try again.")
+            }
+            let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
+            if [500, 502, 503, 504].contains(status), attempt < 2 {
+                try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 1_000_000_000)
+                continue
+            }
+            guard (200..<300).contains(status) else { throw Failure(errorDescription: explain(status, result.0)) }
+            return result.0
         }
-        let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else { throw Failure(errorDescription: explain(status, result.0)) }
-        return result.0
+        throw Failure(errorDescription: "Google did not return a response. Try again.")
     }
 
     private static func explain(_ status: Int, _ data: Data) -> String {
@@ -98,13 +111,15 @@ enum Gemini {
         case 400 where message.localizedCaseInsensitiveContains("api key"):
             return "Google rejected the key. Check it in AI settings."
         case 401, 403:
-            return "Google refused the key. Check it in AI settings."
+            return message.isEmpty ? "Google refused the API key or this model. Check AI settings and API access." : String(message.prefix(180))
         case 404:
-            return "Model not found. Check the model name in AI settings."
+            return "Model not found. Update the model name in AI settings. " + String(message.prefix(140))
         case 429:
-            return "Free limit reached. Try again in a minute, or tomorrow."
+            return message.isEmpty ? "Google rate limit reached. Check the API quota, then try again." : String(message.prefix(180))
         case 500...599:
-            return "Google is busy. Try again."
+            return message.isEmpty
+                ? "Google’s service returned error \(status). The request was retried; try again shortly."
+                : "Google service error \(status): " + String(message.prefix(150))
         default:
             return message.isEmpty ? "Google returned an error (\(status))." : String(message.prefix(140))
         }
