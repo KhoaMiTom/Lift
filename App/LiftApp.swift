@@ -89,8 +89,6 @@ struct WebView: UIViewRepresentable {
     }
 }
 
-/// Steps sent by the Shortcuts app through lift://steps?n=8421 (optionally &date=yyyy-MM-dd).
-/// They wait here until the page collects them, so nothing is lost if the app was not running yet.
 @MainActor
 enum StepInbox {
     private static let key = "stepInbox"
@@ -104,7 +102,7 @@ enum StepInbox {
         var list = UserDefaults.standard.array(forKey: key) as? [[String: String]] ?? []
         list.append(["n": value("n"), "date": value("date")])
         UserDefaults.standard.set(Array(list.suffix(20)), forKey: key)
-        web?.evaluateJavaScript("window.dispatchEvent(new Event('lift-steps'))")   // tell the page now if it is already running
+        web?.evaluateJavaScript("window.dispatchEvent(new Event('lift-steps'))")
         return true
     }
 
@@ -139,7 +137,6 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 }
                 return (result, nil)
             case "runShortcut":
-                // Opens the Shortcuts app, which runs the shortcut and then opens lift://steps?n=... to bring the number back.
                 var link = URLComponents()
                 link.scheme = "shortcuts"
                 link.host = "run-shortcut"
@@ -148,18 +145,18 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 guard await UIApplication.shared.open(url) else { return (nil, "Couldn’t open the Shortcuts app") }
                 return (nil, nil)
             case "aiHasKey":
-                return (Gemini.hasKey(), nil)
+                return (OpenRouter.hasKey(), nil)
             case "aiSetKey":
-                try Gemini.setKey(args.first as? String ?? "")
+                try OpenRouter.setKey(args.first as? String ?? "")
                 return (nil, nil)
             case "aiCheck":
-                try await Gemini.check(model: args.first as? String ?? "")
+                try await OpenRouter.check(model: args.first as? String ?? "")
                 return (nil, nil)
             case "aiAnalyze":
                 let image = args.count > 0 ? args[0] as? String ?? "" : ""
                 let mime = args.count > 1 ? args[1] as? String ?? "" : ""
                 let model = args.count > 2 ? args[2] as? String ?? "" : ""
-                return (try await Gemini.analyze(image: image, mime: mime, model: model), nil)
+                return (try await OpenRouter.analyze(image: image, mime: mime, model: model), nil)
             case "takeSteps":
                 return (StepInbox.take(), nil)
             case "haptic":

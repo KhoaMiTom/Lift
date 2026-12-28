@@ -8,7 +8,6 @@
 <meta name="theme-color" content="#08080a">
 <link rel="icon" href="data:,">
 <script>
-// Shows script errors on screen. Without this a crash inside the app would just look like a blank page.
 (function () {
   function show(m) {
     var b = document.getElementById('fatal') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'fatal' }));
@@ -134,7 +133,6 @@ section { animation: sectionIn 0.26s var(--out); }
   from { opacity: 0; transform: translateY(6px); }
 }
 
-/* ---------- typography ---------- */
 h1 {
   margin: 0;
   font-size: 30px;
@@ -160,7 +158,6 @@ h2 {
 .muted { color: var(--tx2); }
 .dim { color: var(--tx3); }
 
-/* ---------- top header ---------- */
 .topbar {
   display: flex;
   align-items: center;
@@ -202,7 +199,6 @@ h2 {
   flex: none;
 }
 
-/* ---------- cards ---------- */
 .card {
   background: var(--s1);
   border: 1px solid var(--line);
@@ -227,7 +223,6 @@ h2 {
   margin-top: 2px;
 }
 
-/* ---------- buttons & inputs ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -318,7 +313,6 @@ h2 {
 .in:focus { border-color: var(--ac); background: var(--s1); outline: 0; }
 .in::placeholder { color: var(--tx3); }
 
-/* ---------- segmented control ---------- */
 .seg {
   display: inline-grid;
   grid-auto-flow: column;
@@ -345,7 +339,6 @@ h2 {
 .stat-subtabs { width: 100%; }
 .stat-subtabs button { padding-inline: 8px; }
 
-/* ---------- shared progress bar ---------- */
 .segs {
   display: flex;
   gap: 4px;
@@ -360,7 +353,6 @@ h2 {
 }
 .segs i[data-d="1"] { background: var(--ac); }
 
-/* ---------- workout overview ---------- */
 .hero {
   background: var(--s1);
   border: 1px solid var(--line);
@@ -452,7 +444,6 @@ h2 {
   color: var(--ac);
 }
 
-/* momentum (7-day strip + stats) */
 .week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -523,7 +514,6 @@ h2 {
   color: var(--tx2);
 }
 
-/* weight + embedded trend */
 .w-top {
   display: flex;
   align-items: flex-end;
@@ -644,7 +634,6 @@ h2 {
   padding: 6px 0 2px;
 }
 
-/* activity calendar */
 .cal-nav {
   display: flex;
   align-items: center;
@@ -757,7 +746,6 @@ h2 {
 .cal-detail strong { font-weight: 650; color: var(--tx); }
 .cal-detail span { color: var(--tx2); font-variant-numeric: tabular-nums; }
 
-/* ---------- scroll pill rows with right fade hint ---------- */
 .fade-row {
   position: relative;
   margin: 0 -16px;
@@ -781,7 +769,6 @@ h2 {
 }
 .pills::-webkit-scrollbar, .chips::-webkit-scrollbar { display: none; }
 
-/* ---------- plan view ---------- */
 .pills { padding-bottom: 14px; }
 .pill-tab {
   position: relative;
@@ -966,7 +953,6 @@ h2 {
 }
 .swap-chip:active { transform: scale(0.96); }
 
-/* thumbnail: clean rounded studio frame, calm dark fallback if video fails/missing */
 .th {
   position: relative;
   display: grid;
@@ -1044,7 +1030,6 @@ h2 {
 .ex-edit-group { display: flex; align-items: center; gap: 6px; }
 .plan-add-wrap { margin-top: 14px; }
 
-/* empty states */
 .empty {
   display: flex;
   flex-direction: column;
@@ -1070,7 +1055,6 @@ h2 {
 .empty p { margin: 0; max-width: 270px; color: var(--tx2); font-size: 14px; }
 .empty .btn { margin-top: 6px; }
 
-/* ---------- library view ---------- */
 .lbar {
   position: sticky;
   top: var(--top);
@@ -1206,7 +1190,6 @@ h2 {
   background: var(--ac);
 }
 
-/* ---------- settings view ---------- */
 .sgroup + .sgroup { margin-top: 22px; }
 .sgroup-title {
   margin: 0 0 8px 6px;
@@ -1278,7 +1261,6 @@ button.srow:active { background: var(--s2); transform: scale(0.99); }
   color: var(--tx3);
 }
 
-/* ---------- sheets ---------- */
 .scrim {
   position: fixed;
   inset: 0;
@@ -1519,7 +1501,6 @@ dialog.sheet::backdrop { background: transparent; }
 }
 .zoom-actions { margin-top: 14px; }
 
-/* ---------- tab bar ---------- */
 .tabs {
   position: fixed;
   inset: auto 0 0;
@@ -1564,7 +1545,6 @@ body.typing .tabs { display: none; }
 .tab[aria-selected="true"] { color: var(--ac); }
 .tab[aria-selected="true"]::before { opacity: 1; transform: scaleX(1); }
 
-/* ---------- tab layout ---------- */
 .plan-section-head {
   display: flex;
   align-items: baseline;
@@ -1575,7 +1555,6 @@ body.typing .tabs { display: none; }
 .plan-section-head + .fade-row { margin-top: 8px; }
 .plan-section-head + .fade-row .pills { padding-top: 4px; }
 
-/* ---------- toast ---------- */
 .toast {
   position: fixed;
   left: 50%;
@@ -1619,7 +1598,6 @@ body.typing .tabs { display: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- steps ---------- */
 .st-actions { display: flex; align-items: center; gap: 8px; }
 .st-actions .btn.icon { width: 36px; padding: 0; }
 .st-actions .btn:disabled { opacity: 0.5; }
@@ -1643,7 +1621,6 @@ body.typing .tabs { display: none; }
 .st-row { display: flex; gap: 8px; }
 .st-row .in { flex: 1; min-width: 0; }
 
-/* ---------- calories ---------- */
 .kc-macros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .kc-macros span { padding: 5px 11px; border-radius: 99px; background: var(--s2); color: var(--tx2); font-size: 12.5px; font-weight: 600; }
 .kc-macros b { color: var(--tx); font-weight: 700; }
@@ -1664,7 +1641,6 @@ body.typing .tabs { display: none; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 14px; }
 
-/* ---------- AI photo ---------- */
 .ai-note { margin: 0 0 16px; padding: 14px; border-radius: 16px; background: var(--s2); }
 .ai-note h4 { margin: 0 0 8px; color: var(--ac); font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
 .ai-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
@@ -1679,7 +1655,6 @@ body.typing .tabs { display: none; }
 </head>
 <body class="loading">
 <main>
-  <!-- STATS -->
   <section id="stats" class="stack" hidden>
     <header class="topbar">
       <div class="topbar-left"><span class="eyebrow">Your training</span><h1>Stats</h1></div>
@@ -1789,7 +1764,6 @@ body.typing .tabs { display: none; }
     </div>
   </section>
 
-  <!-- PLAN -->
   <section id="plan" class="stack">
     <header class="topbar">
       <div class="topbar-left">
@@ -1822,7 +1796,6 @@ body.typing .tabs { display: none; }
     <div id="pbody"></div>
   </section>
 
-  <!-- LIBRARY -->
   <section id="library" hidden>
     <header class="topbar">
       <div class="topbar-left">
@@ -1849,7 +1822,6 @@ body.typing .tabs { display: none; }
     <div id="lsent" style="height:1px"></div>
   </section>
 
-  <!-- SETTINGS -->
   <section id="settings" hidden>
     <header class="topbar">
       <div class="topbar-left">
@@ -1882,7 +1854,7 @@ body.typing .tabs { display: none; }
         </button>
         <button type="button" class="srow" id="aiRow">
           <span class="srow-ic" data-ic="camera"></span>
-          <span class="srow-text"><strong>AI photo analysis</strong><small>Google AI Studio key for meal photos</small></span>
+          <span class="srow-text"><strong>AI photo analysis</strong><small>OpenRouter key for meal photos</small></span>
           <span class="srow-chev" data-ic="right"></span>
         </button>
         <button type="button" class="srow" id="stRow">
@@ -1935,7 +1907,6 @@ body.typing .tabs { display: none; }
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="Views"></nav>
 
-<!-- WELCOME SHEET -->
 <dialog class="sheet" id="welcome" aria-labelledby="wt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -1946,7 +1917,6 @@ body.typing .tabs { display: none; }
   <button type="button" class="btn pri wide" id="wGo">Get started</button>
 </dialog>
 
-<!-- STEPS SETUP SHEET -->
 <dialog class="sheet" id="stDlg" aria-labelledby="stt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -1971,7 +1941,6 @@ body.typing .tabs { display: none; }
   </label>
 </dialog>
 
-<!-- FOOD SHEET -->
 <dialog class="sheet" id="mealDlg" aria-labelledby="mlt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -2003,7 +1972,6 @@ body.typing .tabs { display: none; }
   </form>
 </dialog>
 
-<!-- AI SETTINGS SHEET -->
 <dialog class="sheet" id="aiDlg" aria-labelledby="aitt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -2011,22 +1979,21 @@ body.typing .tabs { display: none; }
     <button type="button" class="sheet-close" id="aiClose" aria-label="Close"></button>
   </div>
   <ol class="how">
-    <li><div><b>Get a free key.</b><small>Open <a href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a> and create an API key. No card is needed.</small></div></li>
+    <li><div><b>Create an OpenRouter key.</b><small>Open <a href="https://openrouter.ai/keys">openrouter.ai/keys</a> and create an API key.</small></div></li>
     <li><div><b>Paste it here.</b><small>The key stays in your iPhone Keychain. It is never saved in Lift’s data or in exports.</small></div></li>
   </ol>
   <div class="field"><label class="field-label" for="aiKey">API key</label>
-    <div class="st-row"><input class="in" id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza…"><button type="button" class="btn sm pri" id="aiSave">Save</button></div>
+    <div class="st-row"><input class="in" id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-v1-…"><button type="button" class="btn sm pri" id="aiSave">Save</button></div>
   </div>
   <p class="st-hint" id="aiState" style="margin:-4px 0 14px"></p>
-  <div class="field"><label class="field-label" for="aiModel">Model</label><input class="in" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="field"><label class="field-label" for="aiModel">Free vision model ID</label><input class="in" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
   <div class="btns" style="margin-top:4px">
     <button type="button" class="btn" id="aiTest" hidden>Test connection</button>
     <button type="button" class="btn danger" id="aiRemove" hidden>Remove key</button>
   </div>
-  <p class="st-hint" style="margin:14px 0 0">Your meal photo is sent to Google. On the free tier Google may use it to improve its products, and people may review it. Keep faces and personal details out of the frame.</p>
+  <p class="st-hint" style="margin:14px 0 0">Your meal photo is sent to OpenRouter and its selected AI provider. Review their privacy terms before uploading personal or sensitive photos.</p>
 </dialog>
 
-<!-- CALORIE GOAL SHEET -->
 <dialog class="sheet" id="kcGoalDlg" aria-labelledby="kgt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -2038,7 +2005,6 @@ body.typing .tabs { display: none; }
   <p class="st-hint" style="margin:0">Pick a number you can keep. Lift only tracks what you eat. It does not adjust the goal for you.</p>
 </dialog>
 
-<!-- SESSION SWITCHER SHEET -->
 <dialog class="sheet" id="switchDlg" aria-labelledby="swt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -2048,7 +2014,6 @@ body.typing .tabs { display: none; }
   <div class="switch-list" id="swList"></div>
 </dialog>
 
-<!-- ADD / EDIT EXERCISE SHEET -->
 <dialog class="sheet" id="pdlg" aria-labelledby="pdt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -2094,7 +2059,6 @@ body.typing .tabs { display: none; }
   </form>
 </dialog>
 
-<!-- VIDEO PREVIEW SHEET -->
 <dialog class="sheet" id="zoom" aria-label="Exercise preview">
   <div class="grabber" aria-hidden="true"></div>
   <div class="zoom-media" id="zMedia">
@@ -2121,7 +2085,7 @@ body.typing .tabs { display: none; }
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MAX_SESSIONS = 7, GENDERS = ['female', 'male'], AI_MODEL = 'gemini-3.8-flash';
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MAX_SESSIONS = 7, GENDERS = ['female', 'male'], AI_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const REP_PRESETS = ['6', '8', '10', '12', '8-12', '10-15', '12-15'];
@@ -2163,7 +2127,6 @@ const S = {
   meals: [], kcalGoal: 2200, proteinGoal: 0, mealEditing: null, aiModel: AI_MODEL, aiBusy: false, aiKeyAvailable: false,
 };
 
-/* ---------- helpers ---------- */
 function h(tag, a, ...kids) {
   const n = document.createElement(tag);
   if (tag === 'button') n.type = 'button';
@@ -2198,7 +2161,6 @@ const shortDate = k => { const d = new Date(toOrd(k) * 864e5); return `${d.getUT
 const uid = () => Math.random().toString(36).slice(2, 9);
 const project = (v, rate = .998) => (v / 1000) * rate / (1 - rate);
 
-// hydrate static icons
 document.querySelectorAll('[data-ic]').forEach(el => el.append(icon(el.dataset.ic)));
 $('calPrev').append(icon('left'));
 $('calNext').append(icon('right'));
@@ -2224,7 +2186,6 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.classList.remove('on'), 2300);
 }
 
-/* ---------- spring bottom sheets ---------- */
 class Spring {
   constructor(x = 0) { this.x = x; this.v = 0; this.raf = 0; }
   to(t, o = {}) {
@@ -2308,7 +2269,6 @@ const Sheet = (() => {
 })();
 ['welcome', 'switchDlg', 'pdlg', 'zoom', 'stDlg', 'mealDlg', 'kcGoalDlg', 'aiDlg'].forEach(id => Sheet.attach($(id)));
 
-/* ---------- saving ---------- */
 const swapIds = () => S.swap.date === todayKey() ? S.swap.ids : [];
 const TABLES = {
   progress: () => S.progress.map(e => [e.date, e.weight ?? '', e.checkedIn ? 1 : '']),
@@ -2336,7 +2296,6 @@ function persist(name) {
   flushTimer = setTimeout(flush, 350);
 }
 
-/* ---------- data ---------- */
 const gkey = (g, n) => (g || '') + '|' + String(n || '').trim().toLowerCase();
 const libItem = (name, gender) => S.byKey.get(gkey(gender, name)) || S.byName.get(String(name || '').trim().toLowerCase());
 const current = () => S.sessions.find(s => s.name === S.active) || S.sessions[0];
@@ -2451,8 +2410,6 @@ async function load() {
   } finally { S.loading = false; }
 }
 
-/* ---------- calories ----------
-   Meals are rows of (date, id, name, kcal, protein, carbs, fat). Macros are optional. */
 const MEAL_DAYS = 120;
 const num = (v, max) => { const n = Math.round(parseFloat(String(v == null ? '' : v).replace(',', '.'))); return Number.isFinite(n) && n >= 0 && n <= max ? n : null; };
 const mealsOn = k => S.meals.filter(m => m.date === k);
@@ -2463,7 +2420,7 @@ function loadNutrition(set, rows) {
   S.kcalGoal = k >= 800 && k <= 10000 ? k : 2200;
   S.proteinGoal = p > 0 && p <= 500 ? p : 0;
   const savedModel = String(set.aiModel || '');
-  S.aiModel = savedModel === 'gemini-3.5-flash' || !/^[A-Za-z0-9._-]{3,80}$/.test(savedModel) ? AI_MODEL : savedModel;
+  S.aiModel = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+:free$/.test(savedModel) && savedModel.length <= 120 ? savedModel : AI_MODEL;
   S.meals = (Array.isArray(rows) ? rows : []).map(([date, id, name, kcal, p, c, f]) => ({ date, id: id || uid(), name: String(name || '').trim().slice(0, 60), kcal: num(kcal, 5000), p: num(p, 500), c: num(c, 500), f: num(f, 500) }))
     .filter(m => DATE_RE.test(m.date) && m.name && m.kcal != null);
 }
@@ -2479,7 +2436,6 @@ function saveMeals() {
   persist('meals');
 }
 
-/* The foods you log most, with the numbers from the last time. One tap adds them again. */
 function frequentFoods() {
   const by = new Map();
   S.meals.forEach(m => {
@@ -2537,7 +2493,6 @@ function openMeal(m) {
 
 $('kcAdd').onclick = () => openMeal(null);
 $('mlCancel').onclick = $('mlClose').onclick = () => Sheet.close();
-/* typing a food you have logged before fills in its numbers */
 $('mlName').addEventListener('change', () => {
   if (S.mealEditing || $('mlKcal').value !== '') return;
   const q = frequentFoods().find(x => x.name.toLowerCase() === $('mlName').value.trim().toLowerCase());
@@ -2548,7 +2503,7 @@ $('mlForm').addEventListener('submit', e => {
   e.preventDefault();
   const name = $('mlName').value.trim().slice(0, 60), p = num($('mlP').value, 500), c = num($('mlC').value, 500), f = num($('mlF').value, 500);
   let kcal = num($('mlKcal').value, 5000);
-  if (kcal == null && $('mlKcal').value.trim() === '' && (p != null || c != null || f != null)) kcal = Math.round((p || 0) * 4 + (c || 0) * 4 + (f || 0) * 9);   // 4, 4 and 9 kcal per gram
+  if (kcal == null && $('mlKcal').value.trim() === '' && (p != null || c != null || f != null)) kcal = Math.round((p || 0) * 4 + (c || 0) * 4 + (f || 0) * 9);
   if (!name) { toast('Enter a food name'); $('mlName').focus(); return; }
   if (kcal == null || kcal <= 0) { toast('Enter calories between 1 and 5,000'); $('mlKcal').focus(); return; }
   const editing = S.mealEditing, old = editing && S.meals.find(m => m.id === editing);
@@ -2567,9 +2522,6 @@ $('kcCopy').onclick = () => {
   saveMeals(); renderToday(); tap('success'); toast(`Copied ${plural(src.length, 'item')} from yesterday`);
 };
 
-/* ---------- AI photo analysis ----------
-   The photo is shrunk here, then native code sends it to Google AI Studio with the key from the Keychain.
-   The answer only fills in the form. You check the numbers and save. */
 put($('mlScan'), icon('camera'), 'Take photo');
 put($('mlChoose'), icon('library'), 'Choose photo');
 
@@ -2587,7 +2539,7 @@ async function shrink(file, max = 1024) {
 
 function readAi(text) {
   let d;
-  try { d = JSON.parse(text); } catch (e) { throw new Error('Unexpected answer from Google. Try again.'); }
+  try { d = JSON.parse(text); } catch (e) { throw new Error('Unexpected answer from OpenRouter. Try again.'); }
   const items = (Array.isArray(d && d.items) ? d.items : []).map(i => ({
     name: String(i && i.name || '').trim().slice(0, 40), grams: num(i && i.grams, 5000), kcal: num(i && i.kcal, 5000),
     p: num(i && i.protein_g, 500), c: num(i && i.carbs_g, 500), f: num(i && i.fat_g, 500),
@@ -2628,11 +2580,11 @@ async function scanMeal(file) {
   }
 }
 
-async function hasAiKey() { try { return !!(await call('aiHasKey')); } catch (e) { return false; } }
+async function hasAiKey() { return !!(await call('aiHasKey')); }
 
 function pickMealPhoto(input) {
   if (!S.aiKeyAvailable) {
-    toast('Add your Google AI Studio key first');
+    toast('Add your OpenRouter API key first');
     $('mealDlg').addEventListener('close', () => setTimeout(openAi, 0), { once: true });
     Sheet.close();
     return;
@@ -2648,9 +2600,14 @@ $('mlChoose').onclick = () => pickMealPhoto($('mlPhotoFile'));
 }));
 
 async function showAiState() {
-  const has = await hasAiKey();
-  $('aiState').textContent = has ? 'A key is saved in your iPhone Keychain.' : 'No key saved yet.';
-  $('aiTest').hidden = $('aiRemove').hidden = !has;
+  try {
+    const has = await hasAiKey();
+    $('aiState').textContent = has ? 'A key is saved in your iPhone Keychain.' : 'No key saved yet.';
+    $('aiTest').hidden = $('aiRemove').hidden = !has;
+  } catch (e) {
+    $('aiState').textContent = e.message || 'Could not check the saved API key.';
+    $('aiTest').hidden = $('aiRemove').hidden = true;
+  }
 }
 async function openAi() { $('aiKey').value = ''; $('aiModel').value = S.aiModel; Sheet.open($('aiDlg')); showAiState(); }
 $('aiRow').onclick = openAi;
@@ -2681,7 +2638,7 @@ twoTap($('aiRemove'), async () => {
 });
 $('aiModel').addEventListener('change', () => {
   const v = $('aiModel').value.trim();
-  if (!/^[A-Za-z0-9._-]{3,80}$/.test(v)) { $('aiModel').value = S.aiModel; toast('Use letters, numbers, dots and dashes only'); return; }
+  if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+:free$/.test(v) || v.length > 120) { $('aiModel').value = S.aiModel; toast('Use a valid OpenRouter model ID ending in :free'); return; }
   S.aiModel = v; persist('settings');
 });
 
@@ -2699,8 +2656,6 @@ $('kgP').addEventListener('change', () => {
   S.proteinGoal = p; persist('settings'); renderCalories();
 });
 
-/* ---------- steps ----------
-   The Shortcuts app reads Health and opens lift://steps?n=8421. The app keeps the number until the page collects it. */
 function loadSteps(set) {
   let saved = {};
   try { saved = JSON.parse(set.steps || '{}') || {}; } catch (e) {}
@@ -2711,7 +2666,6 @@ function loadSteps(set) {
   S.stepShortcut = String(set.stepShortcut || '').trim().slice(0, 60) || 'Lift Steps';
 }
 
-/* Shortcuts can format the number for the phone's language: 8421, 8,421 or 8.421. All three mean eight thousand. */
 function parseSteps(raw) {
   const t = String(raw == null ? '' : raw).replace(/\s/g, '');
   let n = NaN;
@@ -2723,7 +2677,7 @@ function parseSteps(raw) {
 function recordSteps(raw, date) {
   const n = parseSteps(raw), key = DATE_RE.test(date) ? date : todayKey();
   if (!(n >= 0) || key > todayKey()) return false;
-  if (n === 0 && S.steps[key] > 0) return 'kept';   // Health was probably locked. Keep the real number.
+  if (n === 0 && S.steps[key] > 0) return 'kept';
   S.steps[key] = n;
   S.steps = Object.fromEntries(Object.keys(S.steps).sort().slice(-60).map(k => [k, S.steps[k]]));
   S.stepsAt = new Date().toISOString();
@@ -2746,7 +2700,7 @@ window.addEventListener('lift-steps', pullSteps);
 
 function renderSteps() {
   const key = todayKey(), has = Object.keys(S.steps).length > 0, n = S.steps[key], goal = S.stepGoal;
-  const now = n == null ? (has ? 0 : null) : n;   // a new day starts at 0 until the shortcut runs
+  const now = n == null ? (has ? 0 : null) : n;
   put($('stRefresh'), icon(has ? 'refresh' : 'sliders'), has ? 'Refresh' : 'Set up');
   $('stOpen').hidden = !has;
   $('stNum').textContent = now == null ? '–' : now.toLocaleString('en-US');
@@ -2769,7 +2723,7 @@ $('stRefresh').onclick = async () => {
   tap();
   try { await call('runShortcut', S.stepShortcut); }
   catch (e) { toast(e.message); }
-  setTimeout(() => { b.disabled = false; }, 3000);   // the shortcut brings the number back by itself
+  setTimeout(() => { b.disabled = false; }, 3000);
 };
 $('stName').addEventListener('change', () => {
   const v = $('stName').value.trim().slice(0, 60);
@@ -2788,7 +2742,6 @@ $('stCopy').onclick = async () => {
   catch (e) { f.select(); f.setSelectionRange(0, 99); toast(document.execCommand && document.execCommand('copy') ? 'Copied' : 'Press and hold to copy'); }
 };
 
-/* ---------- progress & widget ---------- */
 function saveEntry(raw) {
   const today = todayKey(), cur = S.byDate.get(today) || {};
   let weight = cur.weight != null ? cur.weight : null;
@@ -2822,7 +2775,6 @@ function pushWidget() {
   }, 300);
 }
 
-/* ---------- today ---------- */
 function renderToday() {
   const key = todayKey(), on = checkedOn(key), cur = current(), sw = swapIds();
   const total = cur ? cur.items.length : 0, n = cur ? cur.items.filter(i => isDone(i.id)).length : 0;
@@ -2862,7 +2814,6 @@ function renderToday() {
     icon('right')
   );
 
-  // momentum
   const week = Array.from({ length: 7 }, (_, i) => fromOrd(toOrd(key) - 6 + i));
   $('week').replaceChildren(...week.map(k =>
     h('div', { class: 'wd', 'data-on': checkedOn(k) ? 1 : 0, 'data-now': k === key ? 1 : 0 },
@@ -2872,7 +2823,6 @@ function renderToday() {
   $('sMonth').textContent = String(S.progress.filter(e => e.checkedIn && e.date.slice(0, 7) === key.slice(0, 7)).length);
   $('sStreak').textContent = String(streak);
 
-  // weight
   const w = S.progress.filter(e => e.weight != null), last = w[w.length - 1], prev = w[w.length - 2], todayEntry = S.byDate.get(key) || {};
   $('sWeight').textContent = last ? last.weight.toFixed(1) : '–';
   const d = last && prev ? Math.round((last.weight - prev.weight) * 10) / 10 : null;
@@ -2946,7 +2896,6 @@ $('wform').addEventListener('submit', e => {
   } catch (err) { toast(err.message); }
 });
 
-/* ---------- activity calendar ---------- */
 function renderCalDetail() {
   const box = $('calDetail');
   const key = S.selCal;
@@ -3004,7 +2953,6 @@ $('calToday').onclick = () => { S.cal = 0; S.selCal = todayKey(); drawCal(); };
 $('calPrev').onclick = () => { S.cal--; drawCal(); };
 $('calNext').onclick = () => { if (S.cal < 0) { S.cal++; drawCal(); } };
 
-/* ---------- interactive weight trend chart ---------- */
 const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, a, text) => { const n = document.createElementNS(NS, tag); for (const k in a) n.setAttribute(k, a[k]); if (text != null) n.textContent = text; return n; };
 
@@ -3077,7 +3025,6 @@ $('go').onclick = () => {
   $('pbody').scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-/* ---------- media ---------- */
 const isVideo = u => /\.(mp4|m4v|mov|webm)$/i.test(u);
 const mediaSrc = u => { try { return encodeURI(decodeURI(u)).replace(/[#?]/g, encodeURIComponent); } catch (e) { return u; } };
 const videoObs = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting }) => {
@@ -3145,7 +3092,6 @@ $('zoom').addEventListener('close', () => {
   }
 });
 
-/* ---------- plan ---------- */
 function setDone(id, on) {
   tap();
   const cur = current(), k = todayKey(), s = new Set(S.done[k] || []);
@@ -3375,7 +3321,6 @@ function shiftSession(dir) {
 }
 $('pEdit').onclick = () => { tap(); S.edit = !S.edit; renderPlan(); };
 
-/* ---------- add / edit exercise sheet ---------- */
 function makePicker(root, placeholder, optional) {
   let items = [], value = '', open = false;
   const label = h('span', null, placeholder), btn = h('button', { class: 'in pk-b blank' }, label, icon('down'));
@@ -3489,7 +3434,6 @@ $('pform').addEventListener('submit', e => {
   toast(editing ? 'Exercise updated' : 'Added to plan');
 });
 
-/* ---------- library ---------- */
 let libItems = [], libShown = 0, libInPlan = new Set();
 const PAGE = 40, sent = $('lsent');
 const moreObs = new IntersectionObserver(es => { if (es[0].isIntersecting) moreRows(); }, { rootMargin: '700px' });
@@ -3577,7 +3521,6 @@ window.addEventListener('scroll', () => {
   if (S.view === 'library') $('lbar').classList.toggle('stuck', window.scrollY > 44);
 }, { passive: true });
 
-/* ---------- settings ---------- */
 async function showBackupInfo() {
   let info = {};
   try { info = await call('backupInfo'); } catch (e) {}
@@ -3635,7 +3578,6 @@ $('tips').append(...[
   ['library', 'Preview form demos', 'Tap any exercise to watch its video guide.'],
 ].map(([i, t, sub]) => h('li', null, h('span', { class: 'icon-btn ac-soft' }, icon(i)), h('div', null, h('strong', null, t), h('small', null, sub)))));
 
-/* ---------- navigation ---------- */
 const VIEWS = [
   ['plan', 'Plan', 'calendar'],
   ['stats', 'Stats', 'stats'],

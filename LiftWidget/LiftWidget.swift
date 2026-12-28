@@ -21,7 +21,6 @@ enum WidgetDay {
     static func key(_ date: Date) -> String { keyFormat.string(from: date) }
 }
 
-// MARK: - Timeline
 
 struct LiftEntry: TimelineEntry {
     let date: Date
@@ -37,8 +36,6 @@ struct LiftProvider: TimelineProvider {
         completion(LiftEntry(date: Date(), snapshot: context.isPreview ? .sample : WidgetStore.read()))
     }
 
-    /// One entry now and one at each of the next midnights. The widget works out each new day from the snapshot,
-    /// so it rolls over on its own. The app only needs to run when something changes.
     func getTimeline(in context: Context, completion: @escaping (Timeline<LiftEntry>) -> Void) {
         let calendar = Calendar.current, now = Date(), snapshot = WidgetStore.read()
         let midnight = calendar.startOfDay(for: now)
@@ -52,7 +49,6 @@ struct LiftProvider: TimelineProvider {
     }
 }
 
-// MARK: - Palette: obsidian dark + restrained acid-lime accent (matches Web/index.html)
 
 private struct Palette {
     let bg, text, dim, accent, off, badgeBg, border: Color
@@ -109,7 +105,6 @@ private struct StatusPill: View {
     }
 }
 
-/// Rounded segmented progress bar — one capsule per exercise.
 private struct Segments: View {
     let day: WidgetSnapshot.Day
     let palette: Palette

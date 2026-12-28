@@ -68,7 +68,6 @@ final class Store {
         scheduleMirror()
     }
 
-    /// The Keychain copy is a safety net, so it is written a moment after the last save, off the main thread.
     private func scheduleMirror() {
         lock.lock()
         let first = !mirrorDirty
@@ -77,7 +76,6 @@ final class Store {
         if first { mirrorQueue.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.mirror() } }
     }
 
-    /// Called when the app leaves the screen, so a pending copy is not lost if iOS then stops the app.
     func flushMirror() {
         lock.lock()
         let pending = mirrorDirty

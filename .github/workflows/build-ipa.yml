@@ -57,7 +57,6 @@ jobs:
             exit 1
           }
 
-          # The build is unsigned. Put the entitlements (App Group) into the binaries so the sideloading tool keeps them.
           ldid -SConfig/Lift.entitlements Payload/Lift.app/Lift
           ldid -SConfig/Lift.entitlements Payload/Lift.app/PlugIns/LiftWidget.appex/LiftWidget
 
