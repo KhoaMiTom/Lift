@@ -10,11 +10,7 @@ enum OpenRouter {
     private static let legacyService = "Lift.Gemini"
     private static let account = "apiKey"
     private static let endpoint = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
-    private static let freeVisionModels = [
-        "nvidia/nemotron-3.5-super-vl:free",
-        "google/gemma-4-26b-a4b-it:free",
-        "particle-ai/particle-1:free",
-    ]
+    private static let freeRouter = "openrouter/free"
 
     private static var keyQuery: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
@@ -85,23 +81,16 @@ enum OpenRouter {
         body["response_format"] = ["type": "json_object"]
         body["temperature"] = 0.2
         body["max_tokens"] = 1200
-        let data = try await send(body)
+        let data = try await send(body, requireMealJSON: true)
         return try responseText(data)
     }
 
     private static func routingOptions(for model: String) -> [String: Any] {
-        let fallbacks = freeVisionModels.filter { $0 != model }
-        var options: [String: Any] = [
-            "model": model,
-            "provider": ["require_parameters": true],
-        ]
-        if !fallbacks.isEmpty {
-            options["models"] = fallbacks
-        }
-        return options
+        ["model": model]
     }
 
     private static func validatedModel(_ model: String) throws -> String {
+        if model == freeRouter { return model }
         let base = model.hasSuffix(":free") ? String(model.dropLast(":free".count)) : ""
         let parts = base.split(separator: "/", omittingEmptySubsequences: false)
         let valid = model.count <= 120
@@ -114,57 +103,87 @@ enum OpenRouter {
         return model
     }
 
-    private static func send(_ body: [String: Any]) async throws -> Data {
+    private static func send(_ body: [String: Any], requireMealJSON: Bool = false) async throws -> Data {
         guard let apiKey = key() else { throw Failure(errorDescription: "Add your OpenRouter API key in Settings first.") }
         guard let primary = body["model"] as? String else {
             throw Failure(errorDescription: "No OpenRouter model was selected.")
         }
-        let configured = [primary] + ((body["models"] as? [String]) ?? [])
+        let configured = [primary]
+            + ((body["models"] as? [String]) ?? [])
+            + (primary == freeRouter ? [] : [freeRouter])
         var candidates: [String] = []
         for model in configured where !candidates.contains(model) {
             candidates.append(model)
         }
         var failures: [String] = []
         for model in candidates {
-            var routedBody = body
-            routedBody["model"] = model
-            routedBody.removeValue(forKey: "models")
-            var request = URLRequest(url: endpoint)
-            request.httpMethod = "POST"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
-            request.httpBody = try JSONSerialization.data(withJSONObject: routedBody)
-            request.timeoutInterval = 60
-            let result: (Data, URLResponse)
-            do {
-                result = try await URLSession.shared.data(for: request)
-            } catch let error as URLError {
-                if [URLError.timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed].contains(error.code) {
-                    failures.append("\(model): \(error.localizedDescription)")
-                    continue
-                }
-                throw Failure(errorDescription: "Couldn’t reach OpenRouter (\(error.localizedDescription)). Check your connection and try again.")
-            } catch {
-                throw Failure(errorDescription: "The AI request failed due to a network error (\(error.localizedDescription)). Try again.")
-            }
-            let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
-            if (200..<300).contains(status) {
+            let attempts = model == freeRouter ? 3 : 1
+            for attempt in 0..<attempts {
+                var routedBody = body
+                routedBody["model"] = model
+                routedBody.removeValue(forKey: "models")
+                var request = URLRequest(url: endpoint)
+                request.httpMethod = "POST"
+                request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                request.setValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
+                request.httpBody = try JSONSerialization.data(withJSONObject: routedBody)
+                request.timeoutInterval = 60
+                let result: (Data, URLResponse)
                 do {
-                    _ = try responseText(result.0)
-                    return result.0
+                    result = try await URLSession.shared.data(for: request)
+                } catch let error as URLError {
+                    if [URLError.timedOut, .networkConnectionLost, .cannotConnectToHost, .cannotFindHost, .dnsLookupFailed].contains(error.code) {
+                        failures.append("\(model): \(error.localizedDescription)")
+                        if attempt + 1 < attempts {
+                            try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 700_000_000)
+                            continue
+                        }
+                        break
+                    }
+                    throw Failure(errorDescription: "Couldn’t reach OpenRouter (\(error.localizedDescription)). Check your connection and try again.")
                 } catch {
-                    failures.append("\(model): \(error.localizedDescription)")
-                    continue
+                    throw Failure(errorDescription: "The AI request failed due to a network error (\(error.localizedDescription)). Try again.")
                 }
+                let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
+                if (200..<300).contains(status) {
+                    do {
+                        _ = try responseText(result.0)
+                        if requireMealJSON && !hasMealJSON(result.0) {
+                            throw Failure(errorDescription: "The model returned an invalid meal response.")
+                        }
+                        return result.0
+                    } catch {
+                        failures.append("\(model): \(error.localizedDescription)")
+                        if attempt + 1 < attempts {
+                            try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 700_000_000)
+                            continue
+                        }
+                        break
+                    }
+                }
+                if [408, 429, 500, 502, 503, 504, 524, 529].contains(status) {
+                    failures.append("\(model): \(explain(status, result.0))")
+                    if attempt + 1 < attempts {
+                        try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 700_000_000)
+                        continue
+                    }
+                    break
+                }
+                throw Failure(errorDescription: explain(status, result.0))
             }
-            if [408, 429, 500, 502, 503, 504, 524, 529].contains(status) {
-                failures.append("\(model): \(explain(status, result.0))")
-                continue
-            }
-            throw Failure(errorDescription: explain(status, result.0))
         }
         let details = failures.joined(separator: " | ")
         throw Failure(errorDescription: "All free vision providers failed. Your photo and note are safe; retry shortly. " + String(details.prefix(240)))
+    }
+
+    private static func hasMealJSON(_ data: Data) -> Bool {
+        guard let text = try? responseText(data),
+              let start = text.firstIndex(of: "{"),
+              let end = text.lastIndex(of: "}"),
+              start <= end else { return false }
+        let json = Data(text[start...end].utf8)
+        guard let object = (try? JSONSerialization.jsonObject(with: json)) as? [String: Any] else { return false }
+        return object["items"] is [Any]
     }
 
     private static func responseText(_ data: Data) throws -> String {

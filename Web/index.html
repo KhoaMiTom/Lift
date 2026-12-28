@@ -1998,7 +1998,8 @@ body.typing .tabs { display: none; }
     <div class="st-row"><input class="in" id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-v1-…"><button type="button" class="btn sm pri" id="aiSave">Save</button></div>
   </div>
   <p class="st-hint" id="aiState" style="margin:-4px 0 14px"></p>
-  <div class="field"><label class="field-label" for="aiModel">Free vision model ID</label><input class="in" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <div class="field"><label class="field-label" for="aiModel">Vision model ID</label><input class="in" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="openrouter/free"></div>
+  <p class="st-hint" style="margin:-6px 0 14px">Use openrouter/free to automatically select and retry free image-capable models, or enter a specific model ending in :free.</p>
   <div class="btns" style="margin-top:4px">
     <button type="button" class="btn" id="aiTest" hidden>Test connection</button>
     <button type="button" class="btn danger" id="aiRemove" hidden>Remove key</button>
@@ -2097,7 +2098,8 @@ body.typing .tabs { display: none; }
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
-const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MAX_SESSIONS = 7, GENDERS = ['female', 'male'], AI_MODEL = 'nvidia/nemotron-3.5-super-vl:free';
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/, MAX_SESSIONS = 7, GENDERS = ['female', 'male'], AI_MODEL = 'openrouter/free';
+const validVisionModel = model => model === 'openrouter/free' || (/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+:free$/.test(model) && model.length <= 120);
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const REP_PRESETS = ['6', '8', '10', '12', '8-12', '10-15', '12-15'];
@@ -2410,6 +2412,10 @@ async function load() {
     apply(d);
     S.aiKeyAvailable = await hasAiKey();
     S.ready = true;
+    if (aiModelSettingNeedsMigration) {
+      aiModelSettingNeedsMigration = false;
+      persist('settings');
+    }
     renderAll();
     document.body.classList.remove('loading');
     if (!S.welcomed) Sheet.open($('welcome'));
@@ -2431,13 +2437,20 @@ const num = (v, max) => { const n = Math.round(parseFloat(String(v == null ? '' 
 const mealsOn = k => S.meals.filter(m => m.date === k);
 const yesterday = () => fromOrd(toOrd(todayKey()) - 1);
 let pendingMealImage = '';
+let aiModelSettingNeedsMigration = false;
 
 function loadNutrition(set, rows) {
   const k = parseInt(set.kcalGoal, 10), p = parseInt(set.proteinGoal, 10);
   S.kcalGoal = k >= 800 && k <= 10000 ? k : 2200;
   S.proteinGoal = p > 0 && p <= 500 ? p : 0;
   const savedModel = String(set.aiModel || '');
-  S.aiModel = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+:free$/.test(savedModel) && savedModel.length <= 120 ? savedModel : AI_MODEL;
+  const previousBuiltInModels = ['nvidia/nemotron-3.5-super-vl:free', 'google/gemma-4-26b-a4b-it:free', 'particle-ai/particle-1:free'];
+  if (previousBuiltInModels.includes(savedModel)) {
+    S.aiModel = AI_MODEL;
+    aiModelSettingNeedsMigration = true;
+  } else {
+    S.aiModel = validVisionModel(savedModel) ? savedModel : AI_MODEL;
+  }
   S.meals = (Array.isArray(rows) ? rows : []).map(([date, id, name, kcal, p, c, f, note]) => ({ date, id: id || uid(), name: String(name || '').trim().slice(0, 60), kcal: num(kcal, 5000), p: num(p, 500), c: num(c, 500), f: num(f, 500), note: String(note || '').slice(0, 500) }))
     .filter(m => DATE_RE.test(m.date) && m.name && m.kcal != null);
 }
@@ -2755,7 +2768,7 @@ twoTap($('aiRemove'), async () => {
 });
 $('aiModel').addEventListener('change', () => {
   const v = $('aiModel').value.trim();
-  if (!/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+:free$/.test(v) || v.length > 120) { $('aiModel').value = S.aiModel; toast('Use a valid OpenRouter model ID ending in :free'); return; }
+  if (!validVisionModel(v)) { $('aiModel').value = S.aiModel; toast('Use openrouter/free or a valid model ID ending in :free'); return; }
   S.aiModel = v; persist('settings');
 });
 
