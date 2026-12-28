@@ -1641,7 +1641,12 @@ body.typing .tabs { display: none; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 14px; }
 
+.ai-status { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s1); color: var(--tx2); font-size: 13px; }
+.ai-spinner { width: 16px; height: 16px; flex: none; border: 2px solid var(--line-2); border-top-color: var(--ac); border-radius: 50%; animation: aiSpin 0.8s linear infinite; }
+@keyframes aiSpin { to { transform: rotate(360deg); } }
 .ai-note { margin: 0 0 16px; padding: 14px; border-radius: 16px; background: var(--s2); }
+.ai-note.error { border: 1px solid var(--danger-soft); background: var(--danger-soft); }
+.ai-note.error h4 { color: var(--danger); }
 .ai-note h4 { margin: 0 0 8px; color: var(--ac); font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
 .ai-row { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: 14px; }
 .ai-row span { min-width: 0; overflow-wrap: anywhere; }
@@ -1953,7 +1958,8 @@ body.typing .tabs { display: none; }
   </div>
   <input type="file" id="mlCameraFile" accept="image/*" capture="environment" hidden>
   <input type="file" id="mlPhotoFile" accept="image/*" hidden>
-  <div class="ai-note" id="mlAi" hidden></div>
+  <div class="ai-status" id="mlAiStatus" role="status" aria-live="polite" aria-busy="false" hidden><span class="ai-spinner" aria-hidden="true"></span><span id="mlAiStatusText"></span></div>
+  <div class="ai-note" id="mlAi" role="status" aria-live="polite" hidden></div>
   <div class="field" id="mlQuickWrap"><span class="field-label">Quick add</span><div class="qk" id="mlQuick"></div></div>
   <form class="form" id="mlForm" novalidate>
     <div class="field"><label class="field-label" for="mlName">Food</label><input class="in" id="mlName" maxlength="60" placeholder="For example: chicken rice" autocomplete="off"></div>
@@ -2487,7 +2493,12 @@ function openMeal(m) {
   } }, h('span', null, `${q.name} · ${q.kcal}`))));
   $('mlDelete').hidden = !m;
   $('mlScanActions').hidden = !!m;
+  $('mlAiStatus').hidden = true;
+  $('mlAiStatus').setAttribute('aria-busy', 'false');
+  $('mlAiStatusText').textContent = '';
+  $('mlAi').classList.remove('error');
   $('mlAi').hidden = true;
+  $('mlAi').replaceChildren();
   Sheet.open($('mealDlg'));
 }
 
@@ -2550,6 +2561,7 @@ function readAi(text) {
 
 function showAi({ items, note, confidence }) {
   const sum = f => items.reduce((a, i) => a + (i[f] || 0), 0), any = f => items.some(i => i[f] != null);
+  $('mlAi').classList.remove('error');
   $('mlName').value = items.map(i => i.name).join(', ').slice(0, 60);
   $('mlKcal').value = sum('kcal');
   $('mlP').value = any('p') ? sum('p') : '';
@@ -2562,17 +2574,45 @@ function showAi({ items, note, confidence }) {
   $('mlAi').hidden = false;
 }
 
+function setAiStatus(message) {
+  $('mlAiStatusText').textContent = message;
+  $('mlAiStatus').hidden = !message;
+  $('mlAiStatus').setAttribute('aria-busy', message ? 'true' : 'false');
+}
+
+function showAiFailure(message) {
+  $('mlAi').classList.add('error');
+  put($('mlAi'), h('h4', null, 'AI analysis failed'), h('p', null, message));
+  $('mlAi').hidden = false;
+}
+
 async function scanMeal(file) {
   if (S.aiBusy) return;
   S.aiBusy = true;
   $('mlScan').disabled = $('mlChoose').disabled = true;
   put($('mlScan'), 'Analyzing…');
+  $('mlAi').hidden = true;
+  $('mlAi').replaceChildren();
+  $('mlAi').classList.remove('error');
+  setAiStatus('Preparing photo…');
+  let waitTimer;
   try {
-    const out = readAi(await call('aiAnalyze', await shrink(file), 'image/jpeg', S.aiModel));
+    const image = await shrink(file);
+    setAiStatus('Sending photo to OpenRouter…');
+    waitTimer = setTimeout(() => {
+      if (S.aiBusy) setAiStatus('Still waiting for a free AI provider. Keep Lift open while it finishes.');
+    }, 10000);
+    const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel));
     showAi(out);
     tap('success');
-  } catch (e) { toast((e && e.message) || 'Couldn’t analyze this photo.'); }
+  } catch (e) {
+    const message = (e && e.message) || 'Couldn’t analyze this photo.';
+    showAiFailure(message);
+    toast(message);
+  }
   finally {
+    clearTimeout(waitTimer);
+    setAiStatus('');
     S.aiBusy = false;
     $('mlScan').disabled = $('mlChoose').disabled = false;
     put($('mlScan'), icon('camera'), 'Take photo');

@@ -10,6 +10,11 @@ enum OpenRouter {
     private static let legacyService = "Lift.Gemini"
     private static let account = "apiKey"
     private static let endpoint = URL(string: "https://openrouter.ai/api/v1/chat/completions")!
+    private static let freeVisionModels = [
+        "nvidia/nemotron-3.5-super-vl:free",
+        "google/gemma-4-26b-a4b-it:free",
+        "particle-ai/particle-1:free",
+    ]
 
     private static var keyQuery: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service, kSecAttrAccount as String: account]
@@ -54,12 +59,10 @@ enum OpenRouter {
     }
 
     static func check(model: String) async throws {
-        let body: [String: Any] = [
-            "model": try validatedModel(model),
-            "messages": [["role": "user", "content": "Reply with {\"ok\":true}."]],
-            "response_format": ["type": "json_object"],
-            "max_tokens": 20,
-        ]
+        var body = routingOptions(for: try validatedModel(model))
+        body["messages"] = [["role": "user", "content": "Reply with {\"ok\":true}."]]
+        body["response_format"] = ["type": "json_object"]
+        body["max_tokens"] = 20
         let data = try await send(body)
         _ = try responseText(data)
     }
@@ -75,15 +78,25 @@ enum OpenRouter {
             ["type": "text", "text": prompt],
             ["type": "image_url", "image_url": ["url": "data:\(mime);base64,\(image)"]],
         ]
-        let body: [String: Any] = [
-            "model": try validatedModel(model),
-            "messages": [["role": "user", "content": content]],
-            "response_format": ["type": "json_schema", "json_schema": ["name": "meal_analysis", "strict": true, "schema": schema]],
-            "temperature": 0.2,
-            "max_tokens": 1200,
-        ]
+        var body = routingOptions(for: try validatedModel(model))
+        body["messages"] = [["role": "user", "content": content]]
+        body["response_format"] = ["type": "json_object"]
+        body["temperature"] = 0.2
+        body["max_tokens"] = 1200
         let data = try await send(body)
         return try responseText(data)
+    }
+
+    private static func routingOptions(for model: String) -> [String: Any] {
+        let fallbacks = freeVisionModels.filter { $0 != model }
+        var options: [String: Any] = [
+            "model": model,
+            "provider": ["require_parameters": true],
+        ]
+        if !fallbacks.isEmpty {
+            options["models"] = fallbacks
+        }
+        return options
     }
 
     private static func validatedModel(_ model: String) throws -> String {
@@ -117,7 +130,7 @@ enum OpenRouter {
                 throw Failure(errorDescription: "Couldn’t reach OpenRouter (\(error.localizedDescription)). Try again.")
             }
             let status = (result.1 as? HTTPURLResponse)?.statusCode ?? 0
-            if [500, 502, 503, 504].contains(status), attempt < 2 {
+            if [500, 502, 503, 504, 524, 529].contains(status), attempt < 2 {
                 try await Task.sleep(nanoseconds: UInt64(attempt + 1) * 1_000_000_000)
                 continue
             }
@@ -153,6 +166,10 @@ enum OpenRouter {
             return "Model not found. Check the OpenRouter model ID in AI settings. " + String(message.prefix(140))
         case 429:
             return message.isEmpty ? "OpenRouter rate limit reached. Try again later." : String(message.prefix(180))
+        case 502, 524, 529:
+            return message.isEmpty
+                ? "OpenRouter’s free vision providers are temporarily unavailable. Try again shortly."
+                : "OpenRouter’s free vision providers failed: " + String(message.prefix(140))
         case 500...599:
             return message.isEmpty
                 ? "OpenRouter returned error \(status). The request was retried; try again shortly."
@@ -166,33 +183,9 @@ enum OpenRouter {
     You are a nutrition assistant. Look at this photo of a meal and list every food or drink you can see.
     For each item estimate the portion in grams (or ml) and the nutrition of that portion.
     Use realistic values for the dish as it is usually prepared. Keep Vietnamese dish names in Vietnamese (for example Phở bò or Cơm tấm), and use English for everything else.
-    If the photo has no food, return an empty items list.
-    Set confidence to low, medium or high. Use note for one short sentence about what is hard to judge, such as sauces, hidden oil or the real portion size.
+    Return only a JSON object with keys "items", "confidence", and "note".
+    Each item must have "name", "grams", "kcal", "protein_g", "carbs_g", and "fat_g". Use numbers, not strings.
+    Set confidence to "low", "medium", or "high". Use note for one short sentence about what is hard to judge, such as sauces, hidden oil or the real portion size.
+    If the photo has no food, return an empty items array.
     """
-
-    private static let schema: [String: Any] = [
-        "type": "object",
-        "properties": [
-            "items": [
-                "type": "array",
-                "items": [
-                    "type": "object",
-                    "properties": [
-                        "name": ["type": "string"],
-                        "grams": ["type": "number"],
-                        "kcal": ["type": "number"],
-                        "protein_g": ["type": "number"],
-                        "carbs_g": ["type": "number"],
-                        "fat_g": ["type": "number"],
-                    ],
-                    "required": ["name", "grams", "kcal", "protein_g", "carbs_g", "fat_g"],
-                    "additionalProperties": false,
-                ],
-            ],
-            "confidence": ["type": "string", "enum": ["low", "medium", "high"]],
-            "note": ["type": "string"],
-        ],
-        "required": ["items", "confidence", "note"],
-        "additionalProperties": false,
-    ]
 }
