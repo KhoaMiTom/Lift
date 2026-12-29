@@ -76,6 +76,35 @@ enum OpenRouter {
             ["type": "text", "text": userPrompt],
             ["type": "image_url", "image_url": ["url": "data:\(mime);base64,\(image)"]],
         ]
+        return try await analyze(content: content, model: model)
+    }
+
+    static func analyzeText(_ description: String, model: String, note: String) async throws -> String {
+        let mealDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !mealDescription.isEmpty, mealDescription.count <= 1000 else {
+            throw Failure(errorDescription: "Describe a meal in 1–1,000 characters.")
+        }
+        let context = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        let textAnalysisPrompt = prompt
+            .replacingOccurrences(
+                of: "Bạn là trợ lý dinh dưỡng. Phân tích kỹ ảnh và chỉ liệt kê món ăn, đồ uống thực sự nhìn thấy.",
+                with: "Bạn là trợ lý dinh dưỡng. Ước tính dinh dưỡng cho những món ăn, đồ uống được mô tả."
+            )
+            .replacingOccurrences(
+                of: "Nếu ảnh không có thức ăn, trả về items rỗng.",
+                with: "Nếu mô tả không có thức ăn hoặc đồ uống, trả về items rỗng."
+            )
+        let userPrompt = """
+        \(textAnalysisPrompt)
+
+        Phân tích dựa trên mô tả bằng văn bản dưới đây, không giả vờ rằng bạn đã xem ảnh. Ước lượng khẩu phần thông thường cho món được mô tả. Nếu thiếu khẩu phần hoặc nguyên liệu, hãy nêu sự không chắc chắn trong note và hạ confidence.
+        Mô tả bữa ăn: \(String(mealDescription.prefix(1000)))
+        \(context.isEmpty ? "" : "Thông tin thêm từ người dùng: \(String(context.prefix(500)))")
+        """
+        return try await analyze(content: userPrompt, model: model)
+    }
+
+    private static func analyze(content: Any, model: String) async throws -> String {
         var body = routingOptions(for: try validatedModel(model))
         body["messages"] = [["role": "user", "content": content]]
         body["response_format"] = ["type": "json_object"]
@@ -173,7 +202,7 @@ enum OpenRouter {
             }
         }
         let details = failures.joined(separator: " | ")
-        throw Failure(errorDescription: "All free vision providers failed. Your photo and note are safe; retry shortly. " + String(details.prefix(240)))
+        throw Failure(errorDescription: "All free AI providers failed. Your meal details are safe; retry shortly. " + String(details.prefix(240)))
     }
 
     private static func hasMealJSON(_ data: Data) -> Bool {
@@ -215,7 +244,7 @@ enum OpenRouter {
             return message.isEmpty ? "The free model is busy or rate-limited. Wait a moment and try again." : "The model is busy: " + String(message.prefix(140))
         case 502, 503, 524, 529:
             return message.isEmpty
-                ? "The free AI providers are busy or not responding. Your photo and note are safe; retry shortly."
+                ? "The free AI providers are busy or not responding. Your meal details are safe; retry shortly."
                 : "The AI provider is busy: " + String(message.prefix(140))
         case 500...599:
             return message.isEmpty

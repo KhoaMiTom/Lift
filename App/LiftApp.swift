@@ -158,6 +158,11 @@ final class Bridge: NSObject, WKScriptMessageHandlerWithReply {
                 let model = args.count > 2 ? args[2] as? String ?? "" : ""
                 let note = args.count > 3 ? args[3] as? String ?? "" : ""
                 return (try await OpenRouter.analyze(image: image, mime: mime, model: model, note: note), nil)
+            case "aiAnalyzeText":
+                let description = args.count > 0 ? args[0] as? String ?? "" : ""
+                let model = args.count > 1 ? args[1] as? String ?? "" : ""
+                let note = args.count > 2 ? args[2] as? String ?? "" : ""
+                return (try await OpenRouter.analyzeText(description, model: model, note: note), nil)
             case "takeSteps":
                 return (StepInbox.take(), nil)
             case "haptic":

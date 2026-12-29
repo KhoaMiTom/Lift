@@ -1625,6 +1625,24 @@ body.typing .tabs { display: none; }
 .kc-macros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .kc-macros span { padding: 5px 11px; border-radius: 99px; background: var(--s2); color: var(--tx2); font-size: 12.5px; font-weight: 600; }
 .kc-macros b { color: var(--tx); font-weight: 700; }
+.kc-summary { position: relative; overflow: hidden; background: radial-gradient(ellipse at 100% 0, rgba(215,255,0,.12), transparent 54%), var(--s1); }
+.kc-summary::after { content: ''; position: absolute; right: -34px; top: -50px; width: 140px; height: 140px; border: 1px solid rgba(215,255,0,.1); border-radius: 50%; pointer-events: none; }
+.kc-summary .card-head { position: relative; z-index: 1; align-items: flex-start; }
+.kc-kicker { color: var(--ac); font-size: 10px; font-weight: 750; letter-spacing: .12em; }
+.kc-summary h2 { margin-top: 3px; font-size: 20px; }
+.kc-total { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; }
+.kc-total b { font-size: clamp(42px, 12vw, 58px); font-weight: 760; line-height: .98; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+.kc-total span { color: var(--tx2); font-size: 14px; font-weight: 550; }
+.kc-goal-copy { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--tx2); font-size: 12px; }
+.kc-summary .st-bar { height: 9px; margin-top: 9px; background: rgba(255,255,255,.09); }
+.kc-summary .st-bar i { background: linear-gradient(90deg, #d7ff00, #b4e500); }
+.kc-summary .kc-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kc-summary .kc-macros span { min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.035); color: var(--tx2); font-size: 11px; }
+.kc-summary .kc-macros b { display: block; margin-top: 4px; color: var(--tx); font-size: 16px; }
+.kc-log-head { margin-bottom: 4px; }
+.kc-log-title { display: flex; align-items: center; gap: 9px; }
+.kc-log-title svg.i { color: var(--ac); }
+.kc-empty { margin: 14px 0 0; padding: 15px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--tx2); font-size: 13px; text-align: center; }
 .kc-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 14px; border-top: 1px solid var(--line); }
 .kc-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; transition: opacity 0.12s; }
 .kc-row:active { opacity: 0.6; }
@@ -1654,11 +1672,34 @@ body.typing .tabs { display: none; }
 .ai-row b { flex: none; font-variant-numeric: tabular-nums; }
 .ai-note p { margin: 8px 0 0; color: var(--tx2); font-size: 12.5px; line-height: 1.4; }
 .how a, .st-hint a { color: var(--ac); text-decoration: underline; text-underline-offset: 2px; }
-.ml-scan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+.ml-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 15px; background: var(--s2); }
+.ml-mode button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; border-radius: 11px; color: var(--tx2); font-size: 13px; font-weight: 650; }
+.ml-mode button[aria-selected="true"] { background: var(--s3); color: var(--tx); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+.ml-mode button[aria-selected="true"] svg.i { color: var(--ac); }
+.ml-mode svg.i { width: 17px; height: 17px; }
+.ml-photo-panel { padding: 14px; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(145deg, rgba(215,255,0,.055), transparent 62%), var(--s1); }
+.ml-photo-title { margin: 0 0 4px; font-size: 14px; font-weight: 680; }
+.ml-photo-copy { margin: 0 0 13px; color: var(--tx2); font-size: 12px; line-height: 1.45; }
+.ml-scan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0; }
 .ml-scan-actions .btn { min-width: 0; padding-inline: 8px; }
 .ml-scan-actions svg.i { width: 18px; height: 18px; }
 .meal-preview { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s1); }
 .meal-preview img { display: block; width: 100%; max-height: 320px; border-radius: calc(var(--r-md) - 4px); object-fit: contain; }
+.ml-text-panel { padding: 14px; border: 1px solid var(--line); border-radius: 17px; background: var(--s1); }
+.ml-text-panel .field { margin: 0 0 12px; }
+.ml-text-input { min-height: 112px !important; resize: vertical; }
+.ml-extra { margin-top: 14px; }
+.ml-analyze { min-height: 50px; border-radius: 14px; }
+.ml-analyze:disabled { opacity: .48; }
+.kc-row { min-height: 62px; }
+.kc-row .kc-name strong { font-size: 14px; }
+.kc-foot { padding-top: 3px; }
+.ai-status { border-color: var(--ac-border); background: var(--ac-surface); border-radius: 14px; }
+@media (max-width: 360px) {
+  .kc-summary .kc-macros { gap: 5px; }
+  .kc-summary .kc-macros span { padding: 9px 7px; font-size: 10px; }
+  .ml-scan-actions .btn { font-size: 12.5px; }
+}
 </style>
 </head>
 <body class="loading">
@@ -1753,21 +1794,26 @@ body.typing .tabs { display: none; }
     </div>
 
     <div class="stack" id="nutritionPanel" hidden>
-    <div class="card" id="kcCard">
-      <div class="card-head" style="margin-bottom:10px">
-        <h2>Calories</h2>
-        <div class="st-actions">
-          <button type="button" class="btn sm pri" id="kcAdd">Add food</button>
-          <button type="button" class="btn sm icon" id="kcGoalBtn" aria-label="Calorie goal"><span data-ic="sliders"></span></button>
-        </div>
+    <div class="card kc-summary" id="kcCard">
+      <div class="card-head">
+        <div><span class="kc-kicker">TODAY · NUTRITION</span><h2>Energy balance</h2></div>
+        <button type="button" class="btn sm icon" id="kcGoalBtn" aria-label="Calorie goal"><span data-ic="sliders"></span></button>
       </div>
-      <div class="w-val"><b id="kcNum">0</b><small id="kcGoalTxt"></small></div>
+      <div class="kc-total"><b id="kcNum">0</b><span>kcal eaten</span></div>
+      <div class="kc-goal-copy"><span>Daily goal</span><span id="kcGoalTxt"></span></div>
       <div class="st-bar" aria-hidden="true"><i id="kcFill"></i></div>
+      <div class="kc-foot"><span id="kcLeft"></span></div>
       <div class="kc-macros" id="kcMacros" hidden></div>
-      <div class="kc-list" id="kcList"></div>
-      <p class="kc-empty" id="kcEmpty">Nothing logged yet today. Tap Add food.</p>
-      <div class="kc-foot"><span id="kcLeft"></span><button type="button" class="btn sm" id="kcCopy" hidden>Copy yesterday</button></div>
       <div class="st-week" id="kcWeek" aria-label="Calories, last 7 days"></div>
+    </div>
+    <div class="card" id="kcLogCard">
+      <div class="card-head kc-log-head">
+        <div class="kc-log-title"><span data-ic="flame"></span><h2>Food log</h2></div>
+        <button type="button" class="btn sm pri" id="kcAdd">＋ Add food</button>
+      </div>
+      <div class="kc-list" id="kcList"></div>
+      <p class="kc-empty" id="kcEmpty">No meals logged yet. Add your first meal to start tracking.</p>
+      <div class="kc-foot"><span></span><button type="button" class="btn sm" id="kcCopy" hidden>Copy yesterday</button></div>
     </div>
     </div>
   </section>
@@ -1862,7 +1908,7 @@ body.typing .tabs { display: none; }
         </button>
         <button type="button" class="srow" id="aiRow">
           <span class="srow-ic" data-ic="camera"></span>
-          <span class="srow-text"><strong>AI photo analysis</strong><small>OpenRouter key for meal photos</small></span>
+          <span class="srow-text"><strong>AI meal analysis</strong><small>OpenRouter key for meal estimates</small></span>
           <span class="srow-chev" data-ic="right"></span>
         </button>
         <button type="button" class="srow" id="stRow">
@@ -1952,18 +1998,32 @@ body.typing .tabs { display: none; }
 <dialog class="sheet" id="mealDlg" aria-labelledby="mlt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
-    <h2 id="mlt">Add food</h2>
+    <h2 id="mlt">Add a meal</h2>
     <button type="button" class="sheet-close" id="mlClose" aria-label="Close"></button>
   </div>
-  <div class="ml-scan-actions" id="mlScanActions">
-    <button type="button" class="btn pri" id="mlScan"></button>
-    <button type="button" class="btn" id="mlChoose"></button>
+  <div class="ml-mode" id="mlMode" role="tablist" aria-label="Meal analysis method">
+    <button type="button" id="mlPhotoTab" role="tab" aria-selected="true" aria-controls="mlPhotoPanel"></button>
+    <button type="button" id="mlTextTab" role="tab" aria-selected="false" aria-controls="mlTextPanel"></button>
   </div>
-  <input type="file" id="mlCameraFile" accept="image/*" capture="environment" hidden>
-  <input type="file" id="mlPhotoFile" accept="image/*" hidden>
-  <div class="meal-preview" id="mlPhotoPreview" hidden><img id="mlPreviewImage" alt="Selected meal photo preview"></div>
-  <div class="field"><label class="field-label" for="mlNote">Meal note / extra context for AI</label><textarea class="in note-input" id="mlNote" maxlength="500" placeholder="e.g. pork chop with sauce on the side; rice underneath"></textarea></div>
-  <button type="button" class="btn pri wide" id="mlAnalyze" hidden>Analyze photo</button>
+  <div id="mlPhotoPanel" role="tabpanel" aria-labelledby="mlPhotoTab">
+    <div class="ml-photo-panel" id="mlScanActions">
+      <p class="ml-photo-title">Get an estimate from a photo</p>
+      <p class="ml-photo-copy">Center the whole meal in good light. Lift will estimate portions and nutrients.</p>
+      <div class="ml-scan-actions">
+        <button type="button" class="btn pri" id="mlScan"></button>
+        <button type="button" class="btn" id="mlChoose"></button>
+      </div>
+    </div>
+    <input type="file" id="mlCameraFile" accept="image/*" capture="environment" hidden>
+    <input type="file" id="mlPhotoFile" accept="image/*" hidden>
+    <div class="meal-preview" id="mlPhotoPreview" hidden><img id="mlPreviewImage" alt="Selected meal photo preview"></div>
+    <button type="button" class="btn pri wide ml-analyze" id="mlAnalyze" hidden>Analyze photo</button>
+  </div>
+  <div class="ml-text-panel" id="mlTextPanel" role="tabpanel" aria-labelledby="mlTextTab" hidden>
+    <div class="field"><label class="field-label" for="mlText">Describe what you ate</label><textarea class="in note-input ml-text-input" id="mlText" maxlength="1000" placeholder="For example: a bowl of phở with beef, about 150 g noodles, bean sprouts and a small iced coffee"></textarea></div>
+    <button type="button" class="btn pri wide ml-analyze" id="mlTextAnalyze">Analyze description</button>
+  </div>
+  <div class="field ml-extra"><label class="field-label" for="mlNote">Extra details <span class="dim">(optional)</span></label><textarea class="in note-input" id="mlNote" maxlength="500" placeholder="Portion size, cooking oil, sauces, or anything else that helps"></textarea></div>
   <div class="ai-status" id="mlAiStatus" role="status" aria-live="polite" aria-busy="false" hidden><span class="ai-spinner" aria-hidden="true"></span><span id="mlAiStatusText"></span></div>
   <div class="ai-note" id="mlAi" role="status" aria-live="polite" hidden></div>
   <div class="field" id="mlQuickWrap"><span class="field-label">Quick add</span><div class="qk" id="mlQuick"></div></div>
@@ -1987,7 +2047,7 @@ body.typing .tabs { display: none; }
 <dialog class="sheet" id="aiDlg" aria-labelledby="aitt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
-    <h2 id="aitt">AI photo analysis</h2>
+    <h2 id="aitt">AI meal analysis</h2>
     <button type="button" class="sheet-close" id="aiClose" aria-label="Close"></button>
   </div>
   <ol class="how">
@@ -1998,13 +2058,13 @@ body.typing .tabs { display: none; }
     <div class="st-row"><input class="in" id="aiKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-v1-…"><button type="button" class="btn sm pri" id="aiSave">Save</button></div>
   </div>
   <p class="st-hint" id="aiState" style="margin:-4px 0 14px"></p>
-  <div class="field"><label class="field-label" for="aiModel">Vision model ID</label><input class="in" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="openrouter/free"></div>
-  <p class="st-hint" style="margin:-6px 0 14px">Use openrouter/free to automatically select and retry free image-capable models, or enter a specific model ending in :free.</p>
+  <div class="field"><label class="field-label" for="aiModel">OpenRouter model ID</label><input class="in" id="aiModel" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="openrouter/free"></div>
+  <p class="st-hint" style="margin:-6px 0 14px">Use openrouter/free to select and retry free models, or enter a specific model ending in :free. Photo analysis needs a vision-capable model.</p>
   <div class="btns" style="margin-top:4px">
     <button type="button" class="btn" id="aiTest" hidden>Test connection</button>
     <button type="button" class="btn danger" id="aiRemove" hidden>Remove key</button>
   </div>
-  <p class="st-hint" style="margin:14px 0 0">Your meal photo and note are sent to OpenRouter and its selected AI provider for analysis. Do not include personal or sensitive information.</p>
+  <p class="st-hint" style="margin:14px 0 0">Your meal photo, description, and extra details are sent to OpenRouter and its selected AI provider. Do not include personal or sensitive information.</p>
 </dialog>
 
 <dialog class="sheet" id="kcGoalDlg" aria-labelledby="kgt">
@@ -2437,6 +2497,9 @@ const num = (v, max) => { const n = Math.round(parseFloat(String(v == null ? '' 
 const mealsOn = k => S.meals.filter(m => m.date === k);
 const yesterday = () => fromOrd(toOrd(todayKey()) - 1);
 let pendingMealImage = '';
+let mealPreviewURL = '';
+let mealPreviewTask = 0;
+let mealSession = 0;
 let aiModelSettingNeedsMigration = false;
 
 function loadNutrition(set, rows) {
@@ -2507,7 +2570,9 @@ function renderCalories() {
 }
 
 function openMeal(m) {
+  mealSession++;
   S.mealEditing = m ? m.id : null;
+  clearMealPreview();
   pendingMealImage = '';
   $('mlt').textContent = m ? 'Edit food' : 'Add food';
   $('mlName').value = m ? m.name : '';
@@ -2516,10 +2581,14 @@ function openMeal(m) {
   $('mlC').value = m && m.c != null ? m.c : '';
   $('mlF').value = m && m.f != null ? m.f : '';
   $('mlNote').value = m ? m.note || '' : '';
-  $('mlPreviewImage').removeAttribute('src');
-  $('mlPhotoPreview').hidden = true;
+  $('mlText').value = '';
   $('mlAnalyze').hidden = true;
   $('mlAnalyze').disabled = false;
+  $('mlTextAnalyze').disabled = false;
+  $('mlMode').hidden = !!m;
+  $('mlPhotoPanel').hidden = !!m;
+  $('mlTextPanel').hidden = !!m;
+  setMealMode('photo');
   put($('mlScan'), icon('camera'), 'Take photo');
   put($('mlChoose'), icon('library'), 'Choose photo');
   const quick = m ? [] : frequentFoods();
@@ -2539,7 +2608,16 @@ function openMeal(m) {
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
   Sheet.open($('mealDlg'));
+  if (S.aiBusy) {
+    setAiStatus('A previous request is still finishing. Keep Lift open.');
+    setMealAnalysisBusy(true);
+  }
 }
+$('mealDlg').addEventListener('close', () => {
+  mealSession++;
+  clearMealPreview();
+  pendingMealImage = '';
+});
 
 $('kcAdd').onclick = () => openMeal(null);
 $('mlCancel').onclick = $('mlClose').onclick = () => Sheet.close();
@@ -2580,17 +2658,70 @@ $('kcCopy').onclick = async () => {
 
 put($('mlScan'), icon('camera'), 'Take photo');
 put($('mlChoose'), icon('library'), 'Choose photo');
+put($('mlPhotoTab'), icon('camera'), 'Photo');
+put($('mlTextTab'), icon('info'), 'Describe');
+
+function clearMealPreview() {
+  mealPreviewTask++;
+  if (mealPreviewURL) URL.revokeObjectURL(mealPreviewURL);
+  mealPreviewURL = '';
+  $('mlPreviewImage').removeAttribute('src');
+  $('mlPhotoPreview').hidden = true;
+}
+
+function setMealMode(mode) {
+  const photo = mode === 'photo';
+  $('mlPhotoTab').setAttribute('aria-selected', String(photo));
+  $('mlTextTab').setAttribute('aria-selected', String(!photo));
+  $('mlPhotoPanel').hidden = !photo || !!S.mealEditing;
+  $('mlTextPanel').hidden = photo || !!S.mealEditing;
+}
+$('mlPhotoTab').onclick = () => setMealMode('photo');
+$('mlTextTab').onclick = () => setMealMode('text');
 
 async function shrink(file, max = 1024) {
-  const url = URL.createObjectURL(file);
+  let sourceURL = '';
+  let source = null;
+  let bitmap = null;
+  const canvas = document.createElement('canvas');
   try {
-    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('Couldn’t open this image.')); i.src = url; });
-    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(img.naturalWidth * k));
-    c.height = Math.max(1, Math.round(img.naturalHeight * k));
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    return c.toDataURL('image/jpeg', 0.86).split(',')[1];
-  } finally { URL.revokeObjectURL(url); }
+    if (typeof createImageBitmap === 'function') {
+      bitmap = await createImageBitmap(file);
+      source = bitmap;
+    } else {
+      sourceURL = URL.createObjectURL(file);
+      source = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error('Couldn’t open this image.'));
+        image.src = sourceURL;
+      });
+    }
+    const k = Math.min(1, max / Math.max(source.width || source.naturalWidth, source.height || source.naturalHeight));
+    canvas.width = Math.max(1, Math.round((source.width || source.naturalWidth) * k));
+    canvas.height = Math.max(1, Math.round((source.height || source.naturalHeight) * k));
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const context = canvas.getContext('2d');
+    if (!context) throw new Error('Couldn’t prepare this photo.');
+    context.drawImage(source, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob(result => result ? resolve(result) : reject(new Error('Couldn’t prepare this photo.')), 'image/jpeg', 0.78);
+    });
+    const dataURL = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Couldn’t prepare this photo.'));
+      reader.readAsDataURL(blob);
+    });
+    const image = String(dataURL).split(',')[1];
+    if (image.length > 5_500_000) throw new Error('This photo is too large to analyze. Choose another photo.');
+    return { image, previewURL: URL.createObjectURL(blob) };
+  } finally {
+    if (bitmap) bitmap.close();
+    if (sourceURL) URL.revokeObjectURL(sourceURL);
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
 function readAi(text) {
@@ -2606,11 +2737,11 @@ function readAi(text) {
     name: String(i && i.name || '').trim().slice(0, 40), grams: num(i && i.grams, 5000), kcal: num(i && i.kcal, 5000),
     p: num(i && i.protein_g, 500), c: num(i && i.carbs_g, 500), f: num(i && i.fat_g, 500),
   })).filter(i => i.name && i.kcal != null).slice(0, 8);
-  if (!items.length) throw new Error('No food was recognized. Try a clearer photo or add details in the note.');
+  if (!items.length) throw new Error('No food was recognized. Add more meal details or try a clearer photo.');
   return { items, note: String(d.note || '').trim().slice(0, 160), confidence: ['low', 'medium', 'high'].includes(d.confidence) ? d.confidence : '' };
 }
 
-function showAi({ items, note, confidence }) {
+function showAi({ items, note, confidence }, source) {
   const sum = f => items.reduce((a, i) => a + (i[f] || 0), 0), any = f => items.some(i => i[f] != null);
   $('mlAi').classList.remove('error');
   $('mlName').value = items.map(i => i.name).join(', ').slice(0, 60);
@@ -2621,7 +2752,7 @@ function showAi({ items, note, confidence }) {
   put($('mlAi'),
     h('h4', null, 'AI estimate' + (confidence ? ` · ${confidence} confidence` : '')),
     items.map(i => h('div', { class: 'ai-row' }, h('span', null, i.grams ? `${i.name} · ~${i.grams} g` : i.name), h('b', null, `${i.kcal} kcal`))),
-    h('p', null, (note ? note + ' ' : '') + 'Nutrition values are estimates from the photo. Weigh portions and check ingredients for better accuracy.'));
+    h('p', null, (note ? note + ' ' : '') + `Nutrition values are estimates from your ${source === 'text' ? 'description' : 'photo'}. Check portions and ingredients for better accuracy.`));
   $('mlAi').hidden = false;
 }
 
@@ -2644,8 +2775,8 @@ async function previewMeal(file) {
   $('mlScan').disabled = $('mlChoose').disabled = true;
   $('mlAnalyze').disabled = true;
   pendingMealImage = '';
-  $('mlPhotoPreview').hidden = true;
-  $('mlPreviewImage').removeAttribute('src');
+  clearMealPreview();
+  const currentTask = mealPreviewTask;
   $('mlAnalyze').hidden = true;
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
@@ -2654,8 +2785,14 @@ async function previewMeal(file) {
   put($('mlChoose'), icon('library'), 'Choose photo');
   setAiStatus('Preparing photo preview…');
   try {
-    pendingMealImage = await shrink(file, 1280);
-    $('mlPreviewImage').src = `data:image/jpeg;base64,${pendingMealImage}`;
+    const result = await shrink(file);
+    if (currentTask !== mealPreviewTask) {
+      URL.revokeObjectURL(result.previewURL);
+      return;
+    }
+    pendingMealImage = result.image;
+    mealPreviewURL = result.previewURL;
+    $('mlPreviewImage').src = mealPreviewURL;
     $('mlPhotoPreview').hidden = false;
     $('mlAnalyze').hidden = false;
     $('mlAi').hidden = true;
@@ -2664,58 +2801,109 @@ async function previewMeal(file) {
     put($('mlScan'), icon('camera'), 'Retake photo');
     put($('mlChoose'), icon('library'), 'Choose another');
   } catch (e) {
-    toast((e && e.message) || 'Could not prepare this photo.');
+    if (currentTask === mealPreviewTask) toast((e && e.message) || 'Could not prepare this photo.');
   } finally {
-    setAiStatus('');
     S.aiBusy = false;
-    $('mlScan').disabled = $('mlChoose').disabled = false;
-    $('mlAnalyze').disabled = false;
+    if ($('mealDlg').open) {
+      setAiStatus('');
+      $('mlScan').disabled = $('mlChoose').disabled = false;
+      $('mlAnalyze').disabled = false;
+      $('mlTextAnalyze').disabled = false;
+    }
   }
 }
 
 async function scanMeal(image = pendingMealImage) {
   if (S.aiBusy) return;
   if (!image) { toast('Take or choose a photo first.'); return; }
+  if (!S.aiKeyAvailable) { requestAiKey(); return; }
+  const session = mealSession;
   S.aiBusy = true;
-  $('mlScan').disabled = $('mlChoose').disabled = $('mlAnalyze').disabled = true;
+  setMealAnalysisBusy(true);
   put($('mlAnalyze'), 'Analyzing…');
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
   $('mlAi').classList.remove('error');
-  setAiStatus('Sending photo to OpenRouter… If this free model fails, Lift will try the other vision models.');
+  setAiStatus('Analyzing your photo… This can take up to a minute with free AI providers.');
   const waitTimers = [];
   try {
     waitTimers.push(setTimeout(() => {
-      if (S.aiBusy) setAiStatus('The AI is still analyzing. Keep Lift open; your photo and note are safe.');
+      if (S.aiBusy && session === mealSession) setAiStatus('Still analyzing. Keep Lift open; your photo and details are safe.');
     }, 12000));
     waitTimers.push(setTimeout(() => {
-      if (S.aiBusy) setAiStatus('The free provider is slow; Lift will try other free models if it fails. You can retry if the request times out.');
+      if (S.aiBusy && session === mealSession) setAiStatus('The free provider is taking longer than usual. You can retry if it times out.');
     }, 45000));
     const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel, $('mlNote').value.trim()));
-    showAi(out);
-    tap('success');
+    if (session === mealSession) { showAi(out, 'photo'); tap('success'); }
   } catch (e) {
     const message = (e && e.message) || 'Could not analyze this photo. Please try again.';
-    showAiFailure(message, image);
-    toast(message);
+    if (session === mealSession) { showAiFailure(message, image); toast(message); }
   }
   finally {
     waitTimers.forEach(clearTimeout);
-    setAiStatus('');
     S.aiBusy = false;
-    $('mlScan').disabled = $('mlChoose').disabled = false;
-    $('mlAnalyze').disabled = false;
-    put($('mlAnalyze'), 'Analyze photo');
+    if ($('mealDlg').open) {
+      setAiStatus('');
+      setMealAnalysisBusy(false);
+      put($('mlAnalyze'), 'Analyze photo');
+      put($('mlTextAnalyze'), 'Analyze description');
+    }
   }
 }
 
 async function hasAiKey() { return !!(await call('aiHasKey')); }
 
+function setMealAnalysisBusy(busy) {
+  $('mlScan').disabled = $('mlChoose').disabled = $('mlAnalyze').disabled = $('mlTextAnalyze').disabled = busy;
+}
+
+function requestAiKey() {
+  toast('Add your OpenRouter API key first');
+  $('mealDlg').addEventListener('close', () => setTimeout(openAi, 0), { once: true });
+  Sheet.close();
+}
+
+async function scanMealText() {
+  if (S.aiBusy) return;
+  const description = $('mlText').value.trim();
+  if (!description) { toast('Describe your meal first.'); $('mlText').focus(); return; }
+  if (!S.aiKeyAvailable) { requestAiKey(); return; }
+  const session = mealSession;
+  S.aiBusy = true;
+  setMealAnalysisBusy(true);
+  put($('mlTextAnalyze'), 'Analyzing…');
+  $('mlAi').hidden = true;
+  $('mlAi').replaceChildren();
+  $('mlAi').classList.remove('error');
+  setAiStatus('Estimating nutrients from your description…');
+  const waitTimers = [];
+  try {
+    waitTimers.push(setTimeout(() => {
+      if (S.aiBusy && session === mealSession) setAiStatus('Still estimating. Keep Lift open; your meal description is safe.');
+    }, 12000));
+    waitTimers.push(setTimeout(() => {
+      if (S.aiBusy && session === mealSession) setAiStatus('The free provider is taking longer than usual. You can retry if it times out.');
+    }, 45000));
+    const out = readAi(await call('aiAnalyzeText', description, S.aiModel, $('mlNote').value.trim()));
+    if (session === mealSession) { showAi(out, 'text'); tap('success'); }
+  } catch (e) {
+    const message = (e && e.message) || 'Could not analyze this description. Please try again.';
+    if (session === mealSession) { showAiFailure(message, ''); toast(message); }
+  } finally {
+    waitTimers.forEach(clearTimeout);
+    S.aiBusy = false;
+    if ($('mealDlg').open) {
+      setAiStatus('');
+      setMealAnalysisBusy(false);
+      put($('mlAnalyze'), 'Analyze photo');
+      put($('mlTextAnalyze'), 'Analyze description');
+    }
+  }
+}
+
 function pickMealPhoto(input) {
   if (!S.aiKeyAvailable) {
-    toast('Add your OpenRouter API key first');
-    $('mealDlg').addEventListener('close', () => setTimeout(openAi, 0), { once: true });
-    Sheet.close();
+    requestAiKey();
     return;
   }
   input.value = '';
@@ -2724,6 +2912,7 @@ function pickMealPhoto(input) {
 $('mlScan').onclick = () => pickMealPhoto($('mlCameraFile'));
 $('mlChoose').onclick = () => pickMealPhoto($('mlPhotoFile'));
 $('mlAnalyze').onclick = () => scanMeal();
+$('mlTextAnalyze').onclick = () => scanMealText();
 ['mlCameraFile', 'mlPhotoFile'].forEach(id => $(id).addEventListener('change', () => {
   const file = $(id).files[0];
   if (file) previewMeal(file);
