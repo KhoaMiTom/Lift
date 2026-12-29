@@ -1622,28 +1622,20 @@ body.typing .tabs { display: none; }
 .st-row { display: flex; gap: 8px; }
 .st-row .in { flex: 1; min-width: 0; }
 
-.kc-macros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.kc-macros span { padding: 5px 11px; border-radius: 99px; background: var(--s2); color: var(--tx2); font-size: 12.5px; font-weight: 600; }
-.kc-macros b { color: var(--tx); font-weight: 700; }
-.kc-summary { position: relative; overflow: hidden; background: radial-gradient(ellipse at 100% 0, rgba(215,255,0,.12), transparent 54%), var(--s1); }
-.kc-summary::after { content: ''; position: absolute; right: -34px; top: -50px; width: 140px; height: 140px; border: 1px solid rgba(215,255,0,.1); border-radius: 50%; pointer-events: none; }
-.kc-summary .card-head { position: relative; z-index: 1; align-items: flex-start; }
-.kc-kicker { color: var(--ac); font-size: 10px; font-weight: 750; letter-spacing: .12em; }
-.kc-summary h2 { margin-top: 3px; font-size: 20px; }
-.kc-total { display: flex; align-items: baseline; gap: 8px; margin-top: 20px; }
-.kc-total b { font-size: clamp(42px, 12vw, 58px); font-weight: 760; line-height: .98; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
-.kc-total span { color: var(--tx2); font-size: 14px; font-weight: 550; }
-.kc-goal-copy { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--tx2); font-size: 12px; }
-.kc-summary .st-bar { height: 9px; margin-top: 9px; background: rgba(255,255,255,.09); }
-.kc-summary .st-bar i { background: linear-gradient(90deg, #d7ff00, #b4e500); }
-.kc-summary .kc-macros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.kc-summary .kc-macros span { min-width: 0; padding: 10px 11px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.035); color: var(--tx2); font-size: 11px; }
-.kc-summary .kc-macros b { display: block; margin-top: 4px; color: var(--tx); font-size: 16px; }
-.kc-log-head { margin-bottom: 4px; }
+.kc-total { margin-top: 0; }
+.kc-total small { font-size: 14px; }
+.kc-goal-copy { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; color: var(--tx2); font-size: 12.5px; }
+.kc-summary .kc-macros { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kc-summary .kc-macros .stat-cell { min-width: 0; }
+.kc-summary .kc-macros .stat-cell span { overflow-wrap: anywhere; font-size: 11px; }
+.kc-summary .kc-macros .stat-cell b { margin-top: 4px; font-size: 20px; }
+.kc-week-title { align-items: baseline; }
+.kc-week-title .card-head-sub { margin-top: 0; }
 .kc-log-title { display: flex; align-items: center; gap: 9px; }
 .kc-log-title svg.i { color: var(--ac); }
-.kc-empty { margin: 14px 0 0; padding: 15px; border: 1px dashed var(--line-2); border-radius: 14px; color: var(--tx2); font-size: 13px; text-align: center; }
-.kc-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 14px; border-top: 1px solid var(--line); }
+.kc-log-count { color: var(--tx2); font-size: 12.5px; font-weight: 500; }
+.kc-empty { margin: 14px 0 0; color: var(--tx2); font-size: 14px; }
+.kc-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 4px; border-top: 1px solid var(--line); }
 .kc-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; transition: opacity 0.12s; }
 .kc-row:active { opacity: 0.6; }
 .kc-name { flex: 1; min-width: 0; }
@@ -1653,7 +1645,6 @@ body.typing .tabs { display: none; }
 .kc-val small { margin-left: 3px; color: var(--tx2); font-size: 12px; font-weight: 500; }
 .kc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
 .kc-foot span { color: var(--tx2); font-size: 13px; font-weight: 600; }
-.kc-empty { margin: 14px 0 0; color: var(--tx2); font-size: 14px; }
 .qk { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .qk .btn { min-width: 0; max-width: 100%; }
 .qk .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1663,7 +1654,7 @@ body.typing .tabs { display: none; }
 .ai-status { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s1); color: var(--tx2); font-size: 13px; }
 .ai-spinner { width: 16px; height: 16px; flex: none; border: 2px solid var(--line-2); border-top-color: var(--ac); border-radius: 50%; animation: aiSpin 0.8s linear infinite; }
 @keyframes aiSpin { to { transform: rotate(360deg); } }
-.ai-note { margin: 0 0 16px; padding: 14px; border-radius: 16px; background: var(--s2); }
+.ai-note { margin: 0 0 16px; padding: 14px; border-radius: var(--r-md); background: var(--s2); }
 .ai-note.error { border: 1px solid var(--danger-soft); background: var(--danger-soft); }
 .ai-note.error h4 { color: var(--danger); }
 .ai-note h4 { margin: 0 0 8px; color: var(--ac); font-size: 13px; font-weight: 700; letter-spacing: 0.02em; }
@@ -1672,32 +1663,28 @@ body.typing .tabs { display: none; }
 .ai-row b { flex: none; font-variant-numeric: tabular-nums; }
 .ai-note p { margin: 8px 0 0; color: var(--tx2); font-size: 12.5px; line-height: 1.4; }
 .how a, .st-hint a { color: var(--ac); text-decoration: underline; text-underline-offset: 2px; }
-.ml-mode { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 15px; background: var(--s2); }
-.ml-mode button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 42px; border-radius: 11px; color: var(--tx2); font-size: 13px; font-weight: 650; }
-.ml-mode button[aria-selected="true"] { background: var(--s3); color: var(--tx); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
-.ml-mode button[aria-selected="true"] svg.i { color: var(--ac); }
+.ml-mode { width: 100%; margin: 0 0 14px; }
+.ml-mode button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; }
+.ml-mode button[aria-selected="true"] { background: var(--s3); color: var(--tx); }
 .ml-mode svg.i { width: 17px; height: 17px; }
-.ml-photo-panel { padding: 14px; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(145deg, rgba(215,255,0,.055), transparent 62%), var(--s1); }
+.ml-photo-panel { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--s1); }
 .ml-photo-title { margin: 0 0 4px; font-size: 14px; font-weight: 680; }
 .ml-photo-copy { margin: 0 0 13px; color: var(--tx2); font-size: 12px; line-height: 1.45; }
 .ml-scan-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0; }
 .ml-scan-actions .btn { min-width: 0; padding-inline: 8px; }
 .ml-scan-actions svg.i { width: 18px; height: 18px; }
-.meal-preview { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--s1); }
+.meal-preview { margin: 0 0 14px; padding: 8px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--s1); }
 .meal-preview img { display: block; width: 100%; max-height: 320px; border-radius: calc(var(--r-md) - 4px); object-fit: contain; }
-.ml-text-panel { padding: 14px; border: 1px solid var(--line); border-radius: 17px; background: var(--s1); }
+.ml-text-panel { padding: 14px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--s1); }
 .ml-text-panel .field { margin: 0 0 12px; }
 .ml-text-input { min-height: 112px !important; resize: vertical; }
 .ml-extra { margin-top: 14px; }
 .ml-analyze { min-height: 50px; border-radius: 14px; }
 .ml-analyze:disabled { opacity: .48; }
-.kc-row { min-height: 62px; }
-.kc-row .kc-name strong { font-size: 14px; }
-.kc-foot { padding-top: 3px; }
-.ai-status { border-color: var(--ac-border); background: var(--ac-surface); border-radius: 14px; }
 @media (max-width: 360px) {
-  .kc-summary .kc-macros { gap: 5px; }
-  .kc-summary .kc-macros span { padding: 9px 7px; font-size: 10px; }
+  .kc-summary .kc-macros { gap: 6px; }
+  .kc-summary .kc-macros .stat-cell span { font-size: 10px; }
+  .kc-summary .kc-macros .stat-cell b { font-size: 18px; }
   .ml-scan-actions .btn { font-size: 12.5px; }
 }
 </style>
@@ -1796,24 +1783,27 @@ body.typing .tabs { display: none; }
     <div class="stack" id="nutritionPanel" hidden>
     <div class="card kc-summary" id="kcCard">
       <div class="card-head">
-        <div><span class="kc-kicker">TODAY · NUTRITION</span><h2>Energy balance</h2></div>
-        <button type="button" class="btn sm icon" id="kcGoalBtn" aria-label="Calorie goal"><span data-ic="sliders"></span></button>
+        <div><span class="eyebrow">Today</span><h2>Calories</h2></div>
+        <button type="button" class="icon-btn sm" id="kcGoalBtn" aria-label="Calorie goal"><span data-ic="sliders"></span></button>
       </div>
-      <div class="kc-total"><b id="kcNum">0</b><span>kcal eaten</span></div>
+      <div class="w-val kc-total"><b id="kcNum">0</b><small>kcal eaten</small></div>
       <div class="kc-goal-copy"><span>Daily goal</span><span id="kcGoalTxt"></span></div>
-      <div class="st-bar" aria-hidden="true"><i id="kcFill"></i></div>
+      <div class="st-bar" role="progressbar" id="kcProgress" aria-label="Daily calorie goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kcFill"></i></div>
       <div class="kc-foot"><span id="kcLeft"></span></div>
-      <div class="kc-macros" id="kcMacros" hidden></div>
+      <div class="kc-macros stats-row" id="kcMacros" hidden></div>
+    </div>
+    <div class="card kc-week-card" id="kcWeekCard">
+      <div class="card-head kc-week-title"><h2>Last 7 days</h2><span class="card-head-sub" id="kcWeekAverage"></span></div>
       <div class="st-week" id="kcWeek" aria-label="Calories, last 7 days"></div>
     </div>
     <div class="card" id="kcLogCard">
       <div class="card-head kc-log-head">
-        <div class="kc-log-title"><span data-ic="flame"></span><h2>Food log</h2></div>
+        <div class="kc-log-title"><span data-ic="flame"></span><h2>Food log</h2><span class="card-head-sub kc-log-count" id="kcMealCount"></span></div>
         <button type="button" class="btn sm pri" id="kcAdd">＋ Add food</button>
       </div>
       <div class="kc-list" id="kcList"></div>
       <p class="kc-empty" id="kcEmpty">No meals logged yet. Add your first meal to start tracking.</p>
-      <div class="kc-foot"><span></span><button type="button" class="btn sm" id="kcCopy" hidden>Copy yesterday</button></div>
+      <div class="kc-foot"><button type="button" class="btn sm" id="kcCopy" hidden>Copy yesterday</button></div>
     </div>
     </div>
   </section>
@@ -2001,7 +1991,7 @@ body.typing .tabs { display: none; }
     <h2 id="mlt">Add a meal</h2>
     <button type="button" class="sheet-close" id="mlClose" aria-label="Close"></button>
   </div>
-  <div class="ml-mode" id="mlMode" role="tablist" aria-label="Meal analysis method">
+  <div class="ml-mode seg" id="mlMode" role="tablist" aria-label="Meal analysis method">
     <button type="button" id="mlPhotoTab" role="tab" aria-selected="true" aria-controls="mlPhotoPanel"></button>
     <button type="button" id="mlTextTab" role="tab" aria-selected="false" aria-controls="mlTextPanel"></button>
   </div>
@@ -2073,9 +2063,12 @@ body.typing .tabs { display: none; }
     <h2 id="kgt">Daily goal</h2>
     <button type="button" class="sheet-close" id="kgClose" aria-label="Close"></button>
   </div>
-  <div class="field"><label class="field-label" for="kgKcal">Calories (kcal)</label><input class="in" id="kgKcal" type="number" inputmode="numeric" min="800" max="10000" step="50"></div>
-  <div class="field"><label class="field-label" for="kgP">Protein goal g (optional)</label><input class="in" id="kgP" type="number" inputmode="numeric" min="0" max="500" placeholder="Off"></div>
-  <p class="st-hint" style="margin:0">Pick a number you can keep. Lift only tracks what you eat. It does not adjust the goal for you.</p>
+  <form class="form" id="kgForm" novalidate>
+    <div class="field"><label class="field-label" for="kgKcal">Calories (kcal)</label><input class="in" id="kgKcal" type="number" inputmode="numeric" min="800" max="10000" step="50"></div>
+    <div class="field"><label class="field-label" for="kgP">Protein goal g (optional)</label><input class="in" id="kgP" type="number" inputmode="numeric" min="0" max="500" placeholder="Off"></div>
+    <p class="st-hint" style="margin:0">Pick a number you can keep. Lift only tracks what you eat. It does not adjust the goal for you.</p>
+    <div class="btns"><button type="button" class="btn" id="kgCancel">Cancel</button><button type="submit" class="btn pri">Save goal</button></div>
+  </form>
 </dialog>
 
 <dialog class="sheet" id="switchDlg" aria-labelledby="swt">
@@ -2518,9 +2511,21 @@ function loadNutrition(set, rows) {
     .filter(m => DATE_RE.test(m.date) && m.name && m.kcal != null);
 }
 
-function dayTotals(k) {
-  const l = mealsOn(k), sum = f => l.reduce((a, m) => a + (m[f] || 0), 0);
-  return { n: l.length, kcal: sum('kcal'), p: sum('p'), c: sum('c'), f: sum('f'), macros: l.some(m => m.p != null || m.c != null || m.f != null) };
+const mealMacroKeys = ['p', 'c', 'f'];
+function dayTotals(list) {
+  const totals = { n: list.length, kcal: 0, p: 0, c: 0, f: 0, tracked: { p: 0, c: 0, f: 0 } };
+  list.forEach(meal => {
+    totals.kcal += meal.kcal;
+    mealMacroKeys.forEach(key => {
+      if (meal[key] == null) return;
+      totals[key] += meal[key];
+      totals.tracked[key]++;
+    });
+  });
+  return {
+    ...totals,
+    macros: mealMacroKeys.some(key => totals.tracked[key] > 0),
+  };
 }
 
 function saveMeals() {
@@ -2529,9 +2534,29 @@ function saveMeals() {
   persist('meals');
 }
 
-function saveMealsNow() {
+async function saveMealsNow() {
+  const previous = S.meals;
   saveMeals();
-  return flush();
+  try {
+    await flush();
+  } catch (e) {
+    S.meals = previous;
+    throw e;
+  }
+}
+
+async function saveMeal(meal) {
+  const previous = S.meals;
+  const index = S.meals.findIndex(item => item.id === meal.id);
+  S.meals = S.meals.slice();
+  if (index < 0) S.meals.push(meal);
+  else S.meals[index] = meal;
+  try {
+    await saveMealsNow();
+  } catch (e) {
+    S.meals = previous;
+    throw e;
+  }
 }
 
 function frequentFoods() {
@@ -2545,12 +2570,22 @@ function frequentFoods() {
 }
 
 function renderCalories() {
-  const key = todayKey(), t = dayTotals(key), goal = S.kcalGoal, list = mealsOn(key), left = goal - t.kcal, fmt = n => n.toLocaleString('en-US');
+  const key = todayKey(), list = mealsOn(key), t = dayTotals(list), goal = S.kcalGoal, left = goal - t.kcal, fmt = n => n.toLocaleString('en-US');
   $('kcNum').textContent = fmt(t.kcal);
   $('kcGoalTxt').textContent = `/ ${fmt(goal)} kcal`;
-  $('kcFill').style.transform = `scaleX(${Math.min(1, t.kcal / goal)})`;
-  const macro = (name, v, g) => h('span', null, name + ' ', h('b', null, v + 'g'), g ? ` / ${g}g` : '');
-  const chips = t.macros ? [macro('Protein', t.p, S.proteinGoal), macro('Carbs', t.c), macro('Fat', t.f)] : S.proteinGoal ? [macro('Protein', 0, S.proteinGoal)] : [];
+  const progress = Math.min(100, Math.round(t.kcal / goal * 100));
+  $('kcFill').style.transform = `scaleX(${progress / 100})`;
+  $('kcProgress').setAttribute('aria-valuenow', String(progress));
+  const macro = (name, key, value, target) => h('div', { class: 'stat-cell' },
+    h('span', null, `${name}${t.tracked[key] < t.n && t.tracked[key] ? ' · partial' : ''}`),
+    h('b', null, `${value}g${target ? ` / ${target}g` : ''}`));
+  const chips = t.macros
+    ? [
+      ...(t.tracked.p ? [macro('Protein', 'p', t.p, S.proteinGoal)] : []),
+      ...(t.tracked.c ? [macro('Carbs', 'c', t.c)] : []),
+      ...(t.tracked.f ? [macro('Fat', 'f', t.f)] : []),
+    ]
+    : S.proteinGoal ? [h('div', { class: 'stat-cell' }, h('span', null, 'Protein goal'), h('b', null, `– / ${S.proteinGoal}g`))] : [];
   put($('kcMacros'), chips);
   $('kcMacros').hidden = !chips.length;
   put($('kcList'), list.map(m => {
@@ -2560,10 +2595,14 @@ function renderCalories() {
       h('span', { class: 'kc-val' }, String(m.kcal), h('small', null, 'kcal')));
   }));
   $('kcEmpty').hidden = list.length > 0;
+  $('kcMealCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'meal' : 'meals'}` : '';
   $('kcLeft').textContent = !list.length ? '' : left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`;
   $('kcCopy').hidden = !mealsOn(yesterday()).length;
-  const days = Array.from({ length: 7 }, (_, i) => fromOrd(toOrd(key) - 6 + i)), totals = days.map(k => dayTotals(k).kcal), top = Math.max(goal, ...totals);
-  $('kcWeek').hidden = !S.meals.length;
+  const days = Array.from({ length: 7 }, (_, i) => fromOrd(toOrd(key) - 6 + i));
+  const totals = days.map(k => dayTotals(mealsOn(k)).kcal), loggedDays = totals.filter(value => value > 0);
+  const top = Math.max(goal, ...totals), average = loggedDays.length ? Math.round(loggedDays.reduce((sum, value) => sum + value, 0) / loggedDays.length) : 0;
+  $('kcWeekCard').hidden = loggedDays.length === 0;
+  $('kcWeekAverage').textContent = average ? `${fmt(average)} avg. on logged days` : '';
   put($('kcWeek'), days.map((k, i) => h('div', { class: 'stb', 'data-hit': totals[i] > 0 ? 1 : 0, 'data-now': k === key ? 1 : 0, title: totals[i] ? String(totals[i]) : '' },
     h('em', null, h('i', { style: `height:${totals[i] ? Math.max(5, totals[i] / top * 100) : 0}%` })),
     h('span', null, DAYS[new Date(toOrd(k) * 864e5).getUTCDay()][0]))));
@@ -2595,8 +2634,8 @@ function openMeal(m) {
   $('mlQuickWrap').hidden = !quick.length;
   put($('mlQuick'), quick.map(q => h('button', { class: 'btn sm', onclick: async () => {
     const id = uid();
-    S.meals.push({ id, date: todayKey(), name: q.name, kcal: q.kcal, p: q.p, c: q.c, f: q.f });
-    try { await saveMealsNow(); } catch (e) { S.meals = S.meals.filter(m => m.id !== id); return; }
+    try { await saveMeal({ id, date: todayKey(), name: q.name, kcal: q.kcal, p: q.p, c: q.c, f: q.f }); }
+    catch (e) { return; }
     Sheet.close(); renderToday(); tap('success'); toast(`Added ${q.name}`);
   } }, h('span', null, `${q.name} · ${q.kcal}`))));
   $('mlDelete').hidden = !m;
@@ -2609,7 +2648,7 @@ function openMeal(m) {
   $('mlAi').replaceChildren();
   Sheet.open($('mealDlg'));
   if (S.aiBusy) {
-    setAiStatus('A previous request is still finishing. Keep Lift open.');
+    setAiStatus('Finishing the previous request. Keep this screen open.');
     setMealAnalysisBusy(true);
   }
 }
@@ -2635,10 +2674,8 @@ $('mlForm').addEventListener('submit', async e => {
   if (!name) { toast('Enter a food name'); $('mlName').focus(); return; }
   if (kcal == null || kcal <= 0) { toast('Enter calories between 1 and 5,000'); $('mlKcal').focus(); return; }
   const editing = S.mealEditing || uid(), old = S.meals.find(m => m.id === editing);
-  if (old) Object.assign(old, { name, kcal, p, c, f, note });
-  else S.meals.push({ id: editing, date: todayKey(), name, kcal, p, c, f, note });
-  S.mealEditing = editing;
-  try { await saveMealsNow(); } catch (e) { return; }
+  const meal = { id: editing, date: old ? old.date : todayKey(), name, kcal, p, c, f, note };
+  try { await saveMeal(meal); } catch (e) { return; }
   Sheet.close(); renderToday(); tap('success'); toast(old ? 'Saved' : `Added ${name}`);
 });
 twoTap($('mlDelete'), async () => {
@@ -2650,9 +2687,9 @@ twoTap($('mlDelete'), async () => {
 $('kcCopy').onclick = async () => {
   const src = mealsOn(yesterday());
   if (!src.length) { toast('Nothing logged yesterday'); return; }
-  const start = S.meals.length;
-  src.forEach(m => S.meals.push({ ...m, id: uid(), date: todayKey() }));
-  try { await saveMealsNow(); } catch (e) { S.meals.splice(start); return; }
+  const previous = S.meals;
+  S.meals = [...S.meals, ...src.map(m => ({ ...m, id: uid(), date: todayKey() }))];
+  try { await saveMealsNow(); } catch (e) { S.meals = previous; return; }
   renderToday(); tap('success'); toast(`Copied ${plural(src.length, 'item')} from yesterday`);
 };
 
@@ -2738,6 +2775,10 @@ function readAi(text) {
     p: num(i && i.protein_g, 500), c: num(i && i.carbs_g, 500), f: num(i && i.fat_g, 500),
   })).filter(i => i.name && i.kcal != null).slice(0, 8);
   if (!items.length) throw new Error('No food was recognized. Add more meal details or try a clearer photo.');
+  if (items.reduce((sum, item) => sum + item.kcal, 0) > 5000
+      || ['p', 'c', 'f'].some(key => items.reduce((sum, item) => sum + (item[key] || 0), 0) > 500)) {
+    throw new Error('The combined estimate is too large for one meal entry. Add the foods separately or enter them manually.');
+  }
   return { items, note: String(d.note || '').trim().slice(0, 160), confidence: ['low', 'medium', 'high'].includes(d.confidence) ? d.confidence : '' };
 }
 
@@ -2772,8 +2813,7 @@ function showAiFailure(message, image) {
 async function previewMeal(file) {
   if (S.aiBusy) return;
   S.aiBusy = true;
-  $('mlScan').disabled = $('mlChoose').disabled = true;
-  $('mlAnalyze').disabled = true;
+  setMealAnalysisBusy(true);
   pendingMealImage = '';
   clearMealPreview();
   const currentTask = mealPreviewTask;
@@ -2806,47 +2846,7 @@ async function previewMeal(file) {
     S.aiBusy = false;
     if ($('mealDlg').open) {
       setAiStatus('');
-      $('mlScan').disabled = $('mlChoose').disabled = false;
-      $('mlAnalyze').disabled = false;
-      $('mlTextAnalyze').disabled = false;
-    }
-  }
-}
-
-async function scanMeal(image = pendingMealImage) {
-  if (S.aiBusy) return;
-  if (!image) { toast('Take or choose a photo first.'); return; }
-  if (!S.aiKeyAvailable) { requestAiKey(); return; }
-  const session = mealSession;
-  S.aiBusy = true;
-  setMealAnalysisBusy(true);
-  put($('mlAnalyze'), 'Analyzing…');
-  $('mlAi').hidden = true;
-  $('mlAi').replaceChildren();
-  $('mlAi').classList.remove('error');
-  setAiStatus('Analyzing your photo… This can take up to a minute with free AI providers.');
-  const waitTimers = [];
-  try {
-    waitTimers.push(setTimeout(() => {
-      if (S.aiBusy && session === mealSession) setAiStatus('Still analyzing. Keep Lift open; your photo and details are safe.');
-    }, 12000));
-    waitTimers.push(setTimeout(() => {
-      if (S.aiBusy && session === mealSession) setAiStatus('The free provider is taking longer than usual. You can retry if it times out.');
-    }, 45000));
-    const out = readAi(await call('aiAnalyze', image, 'image/jpeg', S.aiModel, $('mlNote').value.trim()));
-    if (session === mealSession) { showAi(out, 'photo'); tap('success'); }
-  } catch (e) {
-    const message = (e && e.message) || 'Could not analyze this photo. Please try again.';
-    if (session === mealSession) { showAiFailure(message, image); toast(message); }
-  }
-  finally {
-    waitTimers.forEach(clearTimeout);
-    S.aiBusy = false;
-    if ($('mealDlg').open) {
-      setAiStatus('');
       setMealAnalysisBusy(false);
-      put($('mlAnalyze'), 'Analyze photo');
-      put($('mlTextAnalyze'), 'Analyze description');
     }
   }
 }
@@ -2855,6 +2855,8 @@ async function hasAiKey() { return !!(await call('aiHasKey')); }
 
 function setMealAnalysisBusy(busy) {
   $('mlScan').disabled = $('mlChoose').disabled = $('mlAnalyze').disabled = $('mlTextAnalyze').disabled = busy;
+  $('mlForm').querySelector('[type="submit"]').disabled = busy;
+  $('mlQuick').querySelectorAll('button').forEach(button => { button.disabled = busy; });
 }
 
 function requestAiKey() {
@@ -2863,32 +2865,34 @@ function requestAiKey() {
   Sheet.close();
 }
 
-async function scanMealText() {
+async function analyzeMeal(source, request, retryImage = '') {
   if (S.aiBusy) return;
-  const description = $('mlText').value.trim();
-  if (!description) { toast('Describe your meal first.'); $('mlText').focus(); return; }
   if (!S.aiKeyAvailable) { requestAiKey(); return; }
   const session = mealSession;
   S.aiBusy = true;
   setMealAnalysisBusy(true);
-  put($('mlTextAnalyze'), 'Analyzing…');
+  const isPhoto = source === 'photo';
+  const button = isPhoto ? $('mlAnalyze') : $('mlTextAnalyze');
+  put(button, 'Analyzing…');
   $('mlAi').hidden = true;
   $('mlAi').replaceChildren();
   $('mlAi').classList.remove('error');
-  setAiStatus('Estimating nutrients from your description…');
+  setAiStatus(isPhoto
+    ? 'Analyzing your photo… This can take up to a minute with free AI providers.'
+    : 'Estimating nutrients from your description…');
   const waitTimers = [];
   try {
     waitTimers.push(setTimeout(() => {
-      if (S.aiBusy && session === mealSession) setAiStatus('Still estimating. Keep Lift open; your meal description is safe.');
+      if (S.aiBusy && session === mealSession) setAiStatus('Still working. Keep Lift open; your meal details are safe.');
     }, 12000));
     waitTimers.push(setTimeout(() => {
       if (S.aiBusy && session === mealSession) setAiStatus('The free provider is taking longer than usual. You can retry if it times out.');
     }, 45000));
-    const out = readAi(await call('aiAnalyzeText', description, S.aiModel, $('mlNote').value.trim()));
-    if (session === mealSession) { showAi(out, 'text'); tap('success'); }
+    const out = readAi(await request());
+    if (session === mealSession) { showAi(out, source); tap('success'); }
   } catch (e) {
-    const message = (e && e.message) || 'Could not analyze this description. Please try again.';
-    if (session === mealSession) { showAiFailure(message, ''); toast(message); }
+    const message = (e && e.message) || `Could not analyze this ${isPhoto ? 'photo' : 'description'}. Please try again.`;
+    if (session === mealSession) { showAiFailure(message, retryImage); toast(message); }
   } finally {
     waitTimers.forEach(clearTimeout);
     S.aiBusy = false;
@@ -2899,6 +2903,19 @@ async function scanMealText() {
       put($('mlTextAnalyze'), 'Analyze description');
     }
   }
+}
+
+function scanMeal(image = pendingMealImage) {
+  if (S.aiBusy) return;
+  if (!image) { toast('Take or choose a photo first.'); return; }
+  analyzeMeal('photo', () => call('aiAnalyze', image, 'image/jpeg', S.aiModel, $('mlNote').value.trim()), image);
+}
+
+function scanMealText() {
+  if (S.aiBusy) return;
+  const description = $('mlText').value.trim();
+  if (!description) { toast('Describe your meal first.'); $('mlText').focus(); return; }
+  analyzeMeal('text', () => call('aiAnalyzeText', description, S.aiModel, $('mlNote').value.trim()));
 }
 
 function pickMealPhoto(input) {
@@ -2963,16 +2980,19 @@ $('aiModel').addEventListener('change', () => {
 
 const openGoal = () => { $('kgKcal').value = S.kcalGoal; $('kgP').value = S.proteinGoal || ''; Sheet.open($('kcGoalDlg')); };
 $('kcGoalBtn').onclick = $('kcRow').onclick = openGoal;
-$('kgClose').onclick = () => Sheet.close();
-$('kgKcal').addEventListener('change', () => {
+$('kgClose').onclick = $('kgCancel').onclick = () => Sheet.close();
+$('kgForm').addEventListener('submit', e => {
+  e.preventDefault();
   const k = num($('kgKcal').value, 10000);
   if (k == null || k < 800) { $('kgKcal').value = S.kcalGoal; toast('Calories must be between 800 and 10,000'); return; }
-  S.kcalGoal = k; persist('settings'); renderCalories();
-});
-$('kgP').addEventListener('change', () => {
   const raw = $('kgP').value.trim(), p = raw === '' ? 0 : num(raw, 500);
   if (p == null) { $('kgP').value = S.proteinGoal || ''; toast('Protein must be between 0 and 500 g'); return; }
-  S.proteinGoal = p; persist('settings'); renderCalories();
+  S.kcalGoal = k;
+  S.proteinGoal = p;
+  persist('settings');
+  renderCalories();
+  Sheet.close();
+  toast('Nutrition goals saved');
 });
 
 function loadSteps(set) {
