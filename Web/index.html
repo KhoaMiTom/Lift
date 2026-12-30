@@ -688,6 +688,7 @@ h2 {
 .cal-cell[data-sel="1"] {
   box-shadow: inset 0 0 0 2px #fff;
 }
+.cal-cell:disabled { opacity: 0.3; pointer-events: none; }
 .cal-cell[data-w="1"]:not([data-on="1"]) {
   position: relative;
 }
@@ -1335,7 +1336,8 @@ dialog.sheet::backdrop { background: transparent; }
 .tips strong { display: block; font-size: 15px; font-weight: 650; }
 .tips small { display: block; font-size: 13px; color: var(--tx2); margin-top: 1px; }
 
-.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+.form .field { min-width: 0; margin: 0; }
 .field-label {
   display: block;
   margin: 0 0 7px;
@@ -1601,17 +1603,7 @@ body.typing .tabs { display: none; }
 
 .st-bar { height: 8px; margin-top: 14px; border-radius: 99px; background: var(--s2); overflow: hidden; }
 .st-bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--ac); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.6s var(--out); }
-.st-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
-.stb { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; }
-.stb em { display: flex; align-items: flex-end; width: 100%; height: 56px; }
-.stb em i { display: block; width: 100%; min-height: 3px; border-radius: 6px; background: var(--s3); transition: height 0.5s var(--out); }
-.stb[data-hit="1"] em i { background: var(--ac); }
-.stb span { color: var(--tx3); font-size: 11px; font-weight: 600; }
-.stb[data-now="1"] span { color: var(--tx); }
 .st-hint { margin: 14px 0 0; color: var(--tx2); font-size: 13px; line-height: 1.4; }
-.activity-date { display: grid; gap: 6px; margin: 14px 0 16px; }
-.activity-date-controls { display: flex; gap: 8px; }
-.activity-date-controls .in { min-width: 0; flex: 1; }
 .kc-head-actions { display: flex; align-items: center; gap: 8px; }
 .kc-total { margin-top: 0; }
 .kc-total small { font-size: 14px; }
@@ -1620,12 +1612,11 @@ body.typing .tabs { display: none; }
 .kc-summary .kc-macros .stat-cell { min-width: 0; }
 .kc-summary .kc-macros .stat-cell span { overflow-wrap: anywhere; font-size: 11px; }
 .kc-summary .kc-macros .stat-cell b { margin-top: 4px; font-size: 20px; }
-.kc-week-title { align-items: baseline; }
-.kc-week-title .card-head-sub { margin-top: 0; }
 .kc-log-title { display: flex; align-items: center; gap: 9px; }
 .kc-log-title svg.i { color: var(--ac); }
 .kc-log-count { color: var(--tx2); font-size: 12.5px; font-weight: 500; }
 .kc-empty { margin: 14px 0 0; color: var(--tx2); font-size: 14px; }
+.cal-foot > .num { flex: none; white-space: nowrap; }
 .kc-list { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 4px; border-top: 1px solid var(--line); }
 .kc-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; transition: opacity 0.12s; }
 .kc-row:active { opacity: 0.6; }
@@ -1735,13 +1726,19 @@ body.typing .tabs { display: none; }
           <div><span class="eyebrow">Daily activity</span><h2>Steps</h2></div>
           <button type="button" class="btn sm pri" id="stAdd">＋ Log steps</button>
         </div>
-        <div class="activity-date">
-          <label class="field-label" for="stDateSelect">Review date</label>
-          <div class="activity-date-controls"><input class="in" type="date" id="stDateSelect"><button type="button" class="btn sm" id="stToday">Today</button></div>
+        <div class="card-head">
+          <div><h2 id="stMonth"></h2></div>
+          <div class="cal-nav">
+            <button type="button" class="btn sm" id="stToday" hidden>Today</button>
+            <button type="button" class="icon-btn sm" id="stPrev" aria-label="Previous month"></button>
+            <button type="button" class="icon-btn sm" id="stNext" aria-label="Next month"></button>
+          </div>
         </div>
+        <div class="cal-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+        <div class="cal" id="stCal" aria-label="Step log calendar"></div>
+        <div class="cal-foot"><span class="muted" id="stSelected"></span><span class="num" id="stMonthCount"></span></div>
         <div class="w-val"><b id="stNum">0</b><small id="stGoalTxt"></small></div>
         <div class="st-bar" role="progressbar" id="stProgress" aria-label="Daily step goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="stFill"></i></div>
-        <div class="st-week" id="stWeek" aria-label="Steps, last 7 days"></div>
       </div>
       <div class="card">
         <div class="card-head"><h2>Step history</h2><span class="card-head-sub" id="stLogCount"></span></div>
@@ -1755,20 +1752,25 @@ body.typing .tabs { display: none; }
       <div class="card-head">
         <div><span class="eyebrow">Manual food log</span><h2>Nutrition</h2></div>
         <div class="kc-head-actions">
-          <button type="button" class="btn sm" id="kcToday">Today</button>
           <button type="button" class="icon-btn sm" id="kcGoalBtn" aria-label="Calorie goal"><span data-ic="sliders"></span></button>
         </div>
       </div>
-      <div class="activity-date"><label class="field-label" for="kcDate">Review date</label><input class="in" type="date" id="kcDate"></div>
+      <div class="card-head">
+        <h2 id="kcMonth"></h2>
+        <div class="cal-nav">
+          <button type="button" class="btn sm" id="kcToday" hidden>Today</button>
+          <button type="button" class="icon-btn sm" id="kcPrev" aria-label="Previous month"></button>
+          <button type="button" class="icon-btn sm" id="kcNext" aria-label="Next month"></button>
+        </div>
+      </div>
+      <div class="cal-dow" aria-hidden="true"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      <div class="cal" id="kcCal" aria-label="Nutrition log calendar"></div>
+      <div class="cal-foot"><span class="muted" id="kcSelected"></span><span class="num" id="kcMonthCount"></span></div>
       <div class="w-val kc-total"><b id="kcNum">0</b><small>kcal eaten</small></div>
       <div class="kc-goal-copy"><span>Daily goal</span><span id="kcGoalTxt"></span></div>
       <div class="st-bar" role="progressbar" id="kcProgress" aria-label="Daily calorie goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="kcFill"></i></div>
       <div class="kc-foot"><span id="kcLeft"></span></div>
       <div class="kc-macros stats-row" id="kcMacros" hidden></div>
-    </div>
-    <div class="card kc-week-card" id="kcWeekCard">
-      <div class="card-head kc-week-title"><h2>Last 7 days</h2><span class="card-head-sub" id="kcWeekAverage"></span></div>
-      <div class="st-week" id="kcWeek" aria-label="Calories, last 7 days"></div>
     </div>
     <div class="card" id="kcLogCard">
       <div class="card-head kc-log-head">
@@ -2102,7 +2104,7 @@ const S = {
   byKey: new Map(), byName: new Map(),
   sessions: [], active: '', log: [], done: {}, progress: [], byDate: new Map(), swap: { date: '', ids: [] }, welcomed: false,
   group: '', query: '', cal: 0, selCal: '', edit: false, editing: null,
-  steps: {}, stepGoal: 10000, stepDate: '', meals: [], mealDate: '', kcalGoal: 2200, proteinGoal: 0, mealEditing: null,
+  steps: {}, stepGoal: 10000, stepDate: '', stepCal: 0, meals: [], mealDate: '', mealCal: 0, kcalGoal: 2200, proteinGoal: 0, mealEditing: null,
 };
 
 function h(tag, a, ...kids) {
@@ -2136,12 +2138,54 @@ const toOrd = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC
 const fromOrd = o => new Date(o * 864e5).toISOString().slice(0, 10);
 const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
 const shortDate = k => { const d = new Date(toOrd(k) * 864e5); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const monthOffsetFor = key => {
+  const date = new Date(toOrd(key) * 864e5), today = new Date(toOrd(todayKey()) * 864e5);
+  return (date.getUTCFullYear() - today.getUTCFullYear()) * 12 + date.getUTCMonth() - today.getUTCMonth();
+};
 const uid = () => Math.random().toString(36).slice(2, 9);
 const project = (v, rate = .998) => (v / 1000) * rate / (1 - rate);
+
+function drawLogCalendar(prefix, selected, offset, dates, onSelect, type) {
+  const today = toOrd(todayKey()), base = new Date(today * 864e5);
+  const first = Date.UTC(base.getUTCFullYear(), base.getUTCMonth() + offset, 1) / 864e5;
+  const shown = new Date(first * 864e5), year = shown.getUTCFullYear(), month = shown.getUTCMonth();
+  const total = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+  const lead = (shown.getUTCDay() + 6) % 7, trail = (7 - (lead + total) % 7) % 7;
+  const before = new Date(Date.UTC(year, month, 0)).getUTCDate(), logged = new Set(dates), cells = [];
+  let loggedDays = 0;
+  for (let i = lead; i > 0; i--) cells.push(h('span', { class: 'cal-cell pad' }, String(before - i + 1)));
+  for (let day = 1; day <= total; day++) {
+    const date = fromOrd(first + day - 1), hasEntry = logged.has(date), isToday = date === todayKey();
+    if (hasEntry) loggedDays++;
+    cells.push(h('button', {
+      class: 'cal-cell',
+      'data-on': hasEntry ? 1 : 0,
+      'data-w': hasEntry ? 1 : 0,
+      'data-now': isToday ? 1 : 0,
+      'data-sel': date === selected ? 1 : 0,
+      disabled: toOrd(date) > today,
+      'aria-label': `${DAYS[new Date(toOrd(date) * 864e5).getUTCDay()]}, ${shortDate(date)}${hasEntry ? ', logged' : ''}`,
+      onclick: () => { tap(); onSelect(date); },
+    }, String(day)));
+  }
+  for (let day = 1; day <= trail; day++) cells.push(h('span', { class: 'cal-cell pad' }, String(day)));
+  $(`${prefix}Cal`).replaceChildren(...cells);
+  $(`${prefix}Month`).textContent = `${MONTHS[month]} ${year}`;
+  const selectedDate = new Date(toOrd(selected) * 864e5);
+  $(`${prefix}Selected`).textContent = `${DAYS[selectedDate.getUTCDay()]}, ${selectedDate.getUTCDate()} ${MONTHS[selectedDate.getUTCMonth()]}`;
+  $(`${prefix}MonthCount`).textContent = `${loggedDays} ${type} ${loggedDays === 1 ? 'day' : 'days'}`;
+  $(`${prefix}Today`).hidden = offset === 0;
+  $(`${prefix}Prev`).disabled = offset <= -23;
+  $(`${prefix}Next`).disabled = offset >= 0;
+}
 
 document.querySelectorAll('[data-ic]').forEach(el => el.append(icon(el.dataset.ic)));
 $('calPrev').append(icon('left'));
 $('calNext').append(icon('right'));
+$('stPrev').append(icon('left'));
+$('stNext').append(icon('right'));
+$('kcPrev').append(icon('left'));
+$('kcNext').append(icon('right'));
 $('qx').append(icon('x'));
 ['wClose', 'swClose', 'pClose', 'zClose', 'stClose', 'mlClose', 'kgClose'].forEach(id => $(id).append(icon('x')));
 $('zFail').prepend(icon('videoOff'));
@@ -2464,7 +2508,11 @@ function frequentFoods() {
 
 function renderCalories() {
   const key = DATE_RE.test(S.mealDate) ? S.mealDate : todayKey(), list = mealsOn(key), t = dayTotals(list), goal = S.kcalGoal, left = goal - t.kcal, fmt = n => n.toLocaleString('en-US');
-  $('kcDate').value = key;
+  drawLogCalendar('kc', key, S.mealCal, S.meals.map(meal => meal.date), date => {
+    S.mealDate = date;
+    S.mealCal = monthOffsetFor(date);
+    renderCalories();
+  }, 'meal');
   $('kcNum').textContent = fmt(t.kcal);
   $('kcGoalTxt').textContent = `/ ${fmt(goal)} kcal`;
   const progress = Math.min(100, Math.round(t.kcal / goal * 100));
@@ -2492,14 +2540,6 @@ function renderCalories() {
   $('kcMealCount').textContent = list.length ? `${list.length} ${list.length === 1 ? 'meal' : 'meals'}` : '';
   $('kcLeft').textContent = !list.length ? '' : left >= 0 ? `${fmt(left)} kcal left` : `${fmt(-left)} kcal over`;
   $('kcCopy').hidden = !mealsOn(fromOrd(toOrd(key) - 1)).length;
-  const days = Array.from({ length: 7 }, (_, i) => fromOrd(toOrd(key) - 6 + i));
-  const totals = days.map(k => dayTotals(mealsOn(k)).kcal), loggedDays = totals.filter(value => value > 0);
-  const top = Math.max(goal, ...totals), average = loggedDays.length ? Math.round(loggedDays.reduce((sum, value) => sum + value, 0) / loggedDays.length) : 0;
-  $('kcWeekCard').hidden = loggedDays.length === 0;
-  $('kcWeekAverage').textContent = average ? `${fmt(average)} avg. on logged days` : '';
-  put($('kcWeek'), days.map((k, i) => h('div', { class: 'stb', 'data-hit': totals[i] > 0 ? 1 : 0, 'data-now': k === key ? 1 : 0, title: totals[i] ? String(totals[i]) : '' },
-    h('em', null, h('i', { style: `height:${totals[i] ? Math.max(5, totals[i] / top * 100) : 0}%` })),
-    h('span', null, DAYS[new Date(toOrd(k) * 864e5).getUTCDay()][0]))));
 }
 
 function openMeal(m) {
@@ -2521,6 +2561,7 @@ function openMeal(m) {
     try { await saveMeal({ id, date, name: q.name, kcal: q.kcal, p: q.p, c: q.c, f: q.f, note: '' }); }
     catch (e) { return; }
     S.mealDate = date;
+    S.mealCal = monthOffsetFor(date);
     Sheet.close(); renderToday(); tap('success'); toast(`Added ${q.name}`);
   } }, h('span', null, `${q.name} · ${q.kcal}`))));
   $('mlDelete').hidden = !m;
@@ -2547,6 +2588,7 @@ $('mlForm').addEventListener('submit', async e => {
   const meal = { id: editing, date, name, kcal, p, c, f, note };
   try { await saveMeal(meal); } catch (e) { return; }
   S.mealDate = date;
+  S.mealCal = monthOffsetFor(date);
   Sheet.close(); renderToday(); tap('success'); toast(old ? 'Saved' : `Added ${name}`);
 });
 twoTap($('mlDelete'), async () => {
@@ -2564,13 +2606,9 @@ $('kcCopy').onclick = async () => {
   renderToday(); tap('success'); toast(`Copied ${plural(src.length, 'item')} from the previous day`);
 };
 
-$('kcDate').addEventListener('change', () => {
-  const date = $('kcDate').value;
-  if (!DATE_RE.test(date) || date > todayKey()) { $('kcDate').value = S.mealDate; toast('Choose today or a past date'); return; }
-  S.mealDate = date;
-  renderCalories();
-});
-$('kcToday').onclick = () => { S.mealDate = todayKey(); renderCalories(); };
+$('kcPrev').onclick = () => { if (S.mealCal > -23) { S.mealCal--; renderCalories(); } };
+$('kcNext').onclick = () => { if (S.mealCal < 0) { S.mealCal++; renderCalories(); } };
+$('kcToday').onclick = () => { S.mealDate = todayKey(); S.mealCal = 0; renderCalories(); };
 const openGoal = () => { $('kgKcal').value = S.kcalGoal; $('kgP').value = S.proteinGoal || ''; Sheet.open($('kcGoalDlg')); };
 $('kcGoalBtn').onclick = $('kcRow').onclick = openGoal;
 $('kgClose').onclick = $('kgCancel').onclick = () => Sheet.close();
@@ -2598,16 +2636,16 @@ function loadSteps(set) {
 
 function renderSteps() {
   const key = DATE_RE.test(S.stepDate) ? S.stepDate : todayKey(), n = S.steps[key] || 0, goal = S.stepGoal;
-  $('stDateSelect').value = key;
+  drawLogCalendar('st', key, S.stepCal, Object.keys(S.steps), date => {
+    S.stepDate = date;
+    S.stepCal = monthOffsetFor(date);
+    renderSteps();
+  }, 'step');
   $('stNum').textContent = n.toLocaleString('en-US');
   $('stGoalTxt').textContent = `/ ${goal.toLocaleString('en-US')}`;
   const progress = Math.min(100, Math.round(n / goal * 100));
   $('stFill').style.transform = `scaleX(${progress / 100})`;
   $('stProgress').setAttribute('aria-valuenow', String(progress));
-  const days = Array.from({ length: 7 }, (_, i) => fromOrd(toOrd(key) - 6 + i)), top = Math.max(goal, ...days.map(k => S.steps[k] || 0));
-  $('stWeek').replaceChildren(...days.map(k => h('div', { class: 'stb', 'data-hit': (S.steps[k] || 0) >= goal ? 1 : 0, 'data-now': k === key ? 1 : 0, title: S.steps[k] == null ? '' : String(S.steps[k]) },
-    h('em', null, h('i', { style: `height:${S.steps[k] ? Math.max(5, S.steps[k] / top * 100) : 0}%` })),
-    h('span', null, DAYS[new Date(toOrd(k) * 864e5).getUTCDay()][0]))));
   const entries = Object.keys(S.steps).sort((a, b) => a < b ? 1 : -1);
   $('stLogCount').textContent = entries.length ? `${entries.length} ${entries.length === 1 ? 'day' : 'days'}` : '';
   $('stEmpty').hidden = entries.length > 0;
@@ -2625,13 +2663,9 @@ function openStep(date) {
   Sheet.open($('stDlg'));
 }
 $('stAdd').onclick = () => openStep(null);
-$('stDateSelect').addEventListener('change', () => {
-  const date = $('stDateSelect').value;
-  if (!DATE_RE.test(date) || date > todayKey()) { $('stDateSelect').value = S.stepDate; toast('Choose today or a past date'); return; }
-  S.stepDate = date;
-  renderSteps();
-});
-$('stToday').onclick = () => { S.stepDate = todayKey(); renderSteps(); };
+$('stPrev').onclick = () => { if (S.stepCal > -23) { S.stepCal--; renderSteps(); } };
+$('stNext').onclick = () => { if (S.stepCal < 0) { S.stepCal++; renderSteps(); } };
+$('stToday').onclick = () => { S.stepDate = todayKey(); S.stepCal = 0; renderSteps(); };
 $('stClose').onclick = $('stCancel').onclick = () => Sheet.close();
 $('stForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -2642,6 +2676,7 @@ $('stForm').addEventListener('submit', e => {
   S.steps = Object.fromEntries(Object.entries({ ...S.steps, [date]: count }).sort(([a], [b]) => a < b ? -1 : 1).slice(-60));
   S.stepGoal = goal;
   S.stepDate = date;
+  S.stepCal = monthOffsetFor(date);
   persist('settings');
   Sheet.close();
   renderToday();
@@ -2655,6 +2690,7 @@ twoTap($('stDelete'), () => {
   S.steps = next;
   persist('settings');
   S.stepDate = date;
+  S.stepCal = monthOffsetFor(date);
   Sheet.close();
   renderToday();
   toast('Step entry deleted');
@@ -3558,7 +3594,6 @@ document.addEventListener('visibilitychange', () => {
   if (S.day !== todayKey()) { S.day = todayKey(); S.selCal = S.day; S.active = nextName(); renderPlan(); }
   renderToday();
   if (S.view === 'plan') renderPlan();
-  pullSteps();
 });
 setTimeout(() => document.body.classList.remove('loading'), 6000);
 load();
