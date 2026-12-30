@@ -1605,6 +1605,11 @@ body.typing .tabs { display: none; }
 
 .st-bar { height: 8px; margin-top: 14px; border-radius: 99px; background: var(--s2); overflow: hidden; }
 .st-bar i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--ac); transform-origin: 0 50%; transform: scaleX(0); transition: transform 0.6s var(--out); }
+.step-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: -4px 0 16px; }
+.step-actions .btn { min-width: 0; padding-inline: 8px; }
+.step-instructions { display: grid; gap: 12px; margin: 0 0 18px; padding-left: 22px; color: var(--tx2); font-size: 13px; line-height: 1.45; }
+.step-instructions b { color: var(--tx); }
+.step-url { overflow-wrap: anywhere; color: var(--ac); font-size: 12px; }
 .st-hint { margin: 14px 0 0; color: var(--tx2); font-size: 13px; line-height: 1.4; }
 .kc-head-actions { display: flex; align-items: center; gap: 8px; }
 .kc-total { margin-top: 0; }
@@ -1728,7 +1733,11 @@ body.typing .tabs { display: none; }
       <div class="card">
         <div class="card-head">
           <div><span class="eyebrow">Daily activity</span><h2>Steps</h2></div>
-          <button type="button" class="btn sm pri" id="stAdd">＋ Log steps</button>
+          <button type="button" class="icon-btn sm" id="stSetup" aria-label="Set up step shortcut"><span data-ic="sliders"></span></button>
+        </div>
+        <div class="step-actions">
+          <button type="button" class="btn sm pri" id="stRefresh">Sync shortcut</button>
+          <button type="button" class="btn sm" id="stAdd">Log manually</button>
         </div>
         <div class="card-head">
           <div><h2 id="stMonth"></h2></div>
@@ -1950,6 +1959,30 @@ body.typing .tabs { display: none; }
   </form>
 </dialog>
 
+<dialog class="sheet" id="stSetupDlg" aria-labelledby="stSetupTitle">
+  <div class="grabber" aria-hidden="true"></div>
+  <div class="sheet-head">
+    <h2 id="stSetupTitle">Connect Apple Health</h2>
+    <button type="button" class="sheet-close" id="stSetupClose" aria-label="Close"></button>
+  </div>
+  <ol class="step-instructions">
+    <li><b>Create a Shortcut</b> named exactly as below.</li>
+    <li>Add <b>Find Health Samples</b>: Type is Steps, Start Date is today.</li>
+    <li>Add <b>Calculate Statistics</b>, choose Sum.</li>
+    <li>Format today’s date as <b>yyyy-MM-dd</b>, then add <b>Open URLs</b> with this URL. Insert the Sum result and formatted date in the marked places:
+      <div class="step-url">lift://steps?n=[Sum]&amp;date=[yyyy-MM-dd]</div>
+    </li>
+    <li>Allow Health access when asked. Keep the iPhone unlocked while the Shortcut reads Health. Tap <b>Sync shortcut</b> in Lift to run it and import today’s total.</li>
+  </ol>
+  <form class="form" id="stSetupForm" novalidate>
+    <div class="field"><label class="field-label" for="stShortcutName">Shortcut name</label><input class="in" id="stShortcutName" maxlength="60" value="Lift Steps" autocomplete="off"></div>
+    <div class="btns">
+      <button type="button" class="btn" id="stSetupCancel">Cancel</button>
+      <button type="submit" class="btn pri">Save name</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog class="sheet" id="mealDlg" aria-labelledby="mlt">
   <div class="grabber" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -2108,7 +2141,7 @@ const S = {
   byKey: new Map(), byName: new Map(),
   sessions: [], active: '', log: [], done: {}, progress: [], byDate: new Map(), swap: { date: '', ids: [] }, welcomed: false,
   group: '', query: '', cal: 0, selCal: '', edit: false, editing: null,
-  steps: {}, stepGoal: 10000, stepDate: '', stepCal: 0, meals: [], mealDate: '', mealCal: 0, kcalGoal: 2200, proteinGoal: 0, mealEditing: null,
+  steps: {}, stepGoal: 10000, stepDate: '', stepCal: 0, stepShortcut: 'Lift Steps', meals: [], mealDate: '', mealCal: 0, kcalGoal: 2200, proteinGoal: 0, mealEditing: null,
 };
 
 function h(tag, a, ...kids) {
@@ -2191,7 +2224,7 @@ $('stNext').append(icon('right'));
 $('kcPrev').append(icon('left'));
 $('kcNext').append(icon('right'));
 $('qx').append(icon('x'));
-['wClose', 'swClose', 'pClose', 'zClose', 'stClose', 'mlClose', 'kgClose'].forEach(id => $(id).append(icon('x')));
+['wClose', 'swClose', 'pClose', 'zClose', 'stClose', 'stSetupClose', 'mlClose', 'kgClose'].forEach(id => $(id).append(icon('x')));
 $('zFail').prepend(icon('videoOff'));
 
 function call(fn, ...args) {
@@ -2293,7 +2326,7 @@ const Sheet = (() => {
   };
   return { open, close, attach };
 })();
-['welcome', 'switchDlg', 'pdlg', 'zoom', 'stDlg', 'mealDlg', 'kcGoalDlg'].forEach(id => Sheet.attach($(id)));
+['welcome', 'switchDlg', 'pdlg', 'zoom', 'stDlg', 'stSetupDlg', 'mealDlg', 'kcGoalDlg'].forEach(id => Sheet.attach($(id)));
 
 const swapIds = () => S.swap.date === todayKey() ? S.swap.ids : [];
 const TABLES = {
@@ -2302,7 +2335,7 @@ const TABLES = {
   done: () => Object.entries(S.done).flatMap(([k, ids]) => ids.map(id => [k, id])),
   log: () => S.log.map(l => [l.date, l.session]),
   meals: () => S.meals.map(m => [m.date, m.id, m.name, m.kcal, m.p ?? '', m.c ?? '', m.f ?? '', m.note ?? '']),
-  settings: () => [['gender', S.gender], ...(S.welcomed ? [['welcomed', 1]] : []), ...(swapIds().length ? [['swap', JSON.stringify(S.swap)]] : []), ...(Object.keys(S.steps).length ? [['steps', JSON.stringify(S.steps)]] : []), ...(S.stepGoal !== 10000 ? [['stepGoal', S.stepGoal]] : []), ...(S.kcalGoal !== 2200 ? [['kcalGoal', S.kcalGoal]] : []), ...(S.proteinGoal ? [['proteinGoal', S.proteinGoal]] : [])],
+  settings: () => [['gender', S.gender], ...(S.welcomed ? [['welcomed', 1]] : []), ...(swapIds().length ? [['swap', JSON.stringify(S.swap)]] : []), ...(Object.keys(S.steps).length ? [['steps', JSON.stringify(S.steps)]] : []), ...(S.stepGoal !== 10000 ? [['stepGoal', S.stepGoal]] : []), ...(S.stepShortcut !== 'Lift Steps' ? [['stepShortcut', S.stepShortcut]] : []), ...(S.kcalGoal !== 2200 ? [['kcalGoal', S.kcalGoal]] : []), ...(S.proteinGoal ? [['proteinGoal', S.proteinGoal]] : [])],
 };
 const pending = new Set();
 let chain = Promise.resolve(), flushTimer;
@@ -2425,10 +2458,11 @@ async function load() {
     const retiredSettings = new Set(d.settings.map(([key]) => key));
     apply(d);
     S.ready = true;
-    if (['aiModel', 'stepsAt', 'stepShortcut'].some(key => retiredSettings.has(key))) persist('settings');
+    if (['aiModel', 'stepsAt'].some(key => retiredSettings.has(key))) persist('settings');
     renderAll();
     document.body.classList.remove('loading');
     if (!S.welcomed) Sheet.open($('welcome'));
+    pullSteps();
   } catch (e) {
     document.body.classList.remove('loading');
     $('plan').replaceChildren(
@@ -2636,6 +2670,7 @@ function loadSteps(set) {
   S.steps = Object.fromEntries(Object.entries(saved).filter(([k, v]) => DATE_RE.test(k) && Number.isFinite(+v) && +v >= 0).map(([k, v]) => [k, Math.round(+v)]));
   const g = parseInt(set.stepGoal, 10);
   S.stepGoal = g >= 1000 && g <= 100000 ? g : 10000;
+  S.stepShortcut = String(set.stepShortcut || '').trim().slice(0, 60) || 'Lift Steps';
 }
 
 function renderSteps() {
@@ -2667,6 +2702,32 @@ function openStep(date) {
   Sheet.open($('stDlg'));
 }
 $('stAdd').onclick = () => openStep(null);
+$('stSetup').onclick = () => {
+  $('stShortcutName').value = S.stepShortcut;
+  Sheet.open($('stSetupDlg'));
+};
+$('stSetupClose').onclick = $('stSetupCancel').onclick = () => Sheet.close();
+$('stSetupForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('stShortcutName').value.trim().slice(0, 60);
+  if (!name) { toast('Enter your Shortcut name'); $('stShortcutName').focus(); return; }
+  S.stepShortcut = name;
+  persist('settings');
+  Sheet.close();
+  toast('Shortcut name saved');
+});
+$('stRefresh').onclick = async () => {
+  const button = $('stRefresh');
+  button.disabled = true;
+  try {
+    await call('runShortcut', S.stepShortcut);
+    toast('Shortcut started. Steps will update when it sends the result.');
+  } catch (e) {
+    toast(e.message || 'Couldn’t open the Shortcuts app');
+  } finally {
+    button.disabled = false;
+  }
+};
 $('stPrev').onclick = () => { if (S.stepCal > -23) { S.stepCal--; renderSteps(); } };
 $('stNext').onclick = () => { if (S.stepCal < 0) { S.stepCal++; renderSteps(); } };
 $('stToday').onclick = () => { S.stepDate = todayKey(); S.stepCal = 0; renderSteps(); };
@@ -2699,6 +2760,44 @@ twoTap($('stDelete'), () => {
   renderToday();
   toast('Step entry deleted');
 }, 'Tap again to delete');
+
+function parseSteps(raw) {
+  const value = String(raw == null ? '' : raw).trim().replace(/\s/g, '');
+  if (/^\d{1,3}([,.]\d{3})+$/.test(value)) return Number(value.replace(/[,.]/g, ''));
+  if (/^\d+$/.test(value)) return Number(value);
+  return NaN;
+}
+
+function recordSteps(raw, rawDate) {
+  const count = parseSteps(raw), date = DATE_RE.test(rawDate) ? rawDate : todayKey();
+  if (!Number.isInteger(count) || count < 0 || count > 200000 || date > todayKey()) return false;
+  if (count === 0 && S.steps[date] > 0) return 'kept';
+  S.steps = Object.fromEntries(Object.entries({ ...S.steps, [date]: count }).sort(([a], [b]) => a < b ? -1 : 1).slice(-60));
+  S.stepDate = date;
+  S.stepCal = monthOffsetFor(date);
+  persist('settings');
+  return true;
+}
+
+async function pullSteps() {
+  if (!S.ready) return;
+  let list;
+  try { list = await call('takeSteps'); }
+  catch (e) { toast(e.message || 'Couldn’t receive steps from the Shortcut'); return; }
+  if (!Array.isArray(list) || !list.length) return;
+  const results = list.map(item => recordSteps(item && item.n, item && item.date));
+  const imported = results.filter(result => result === true).length;
+  renderToday();
+  if (imported) {
+    tap('success');
+    toast(`Steps synced: ${(S.steps[S.stepDate] || 0).toLocaleString('en-US')}`);
+  } else if (results.includes('kept')) {
+    toast('Ignored a zero step result because this day already has steps. Keep iPhone unlocked and try again.');
+  } else {
+    toast('Shortcut returned an invalid step total or date');
+  }
+}
+window.addEventListener('lift-steps', pullSteps);
 
 function saveEntry(raw) {
   const today = todayKey(), cur = S.byDate.get(today) || {};
@@ -3598,6 +3697,7 @@ document.addEventListener('visibilitychange', () => {
   if (S.day !== todayKey()) { S.day = todayKey(); S.selCal = S.day; S.active = nextName(); renderPlan(); }
   renderToday();
   if (S.view === 'plan') renderPlan();
+  pullSteps();
 });
 setTimeout(() => document.body.classList.remove('loading'), 6000);
 load();
