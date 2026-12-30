@@ -311,6 +311,8 @@ h2 {
   transition: border-color 0.15s, background-color 0.15s;
 }
 .in:focus { border-color: var(--ac); background: var(--s1); outline: 0; }
+.in[type="date"] { text-align: left; }
+.in[type="date"]::-webkit-date-and-time-value { text-align: left; }
 .in.note-input { min-height: 82px; resize: vertical; }
 .in::placeholder { color: var(--tx3); }
 
@@ -1635,6 +1637,8 @@ body.typing .tabs { display: none; }
 .qk { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
 .qk .btn { min-width: 0; max-width: 100%; }
 .qk .btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#mlQuickWrap { margin: 0 0 8px; }
+#mlQuickWrap .qk { margin: 0; }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 0 0 14px; }
 @media (max-width: 360px) {
