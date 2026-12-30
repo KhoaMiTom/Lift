@@ -24,10 +24,6 @@ targets:
         UILaunchScreen: {}
         UIUserInterfaceStyle: Dark
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: Lift uses the camera to photograph a meal so AI can estimate its calories.
-        CFBundleURLTypes:
-          - CFBundleURLName: Lift.Lift
-            CFBundleURLSchemes: [lift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: Lift.Lift

@@ -32,10 +32,22 @@ final class Store {
 
     private init() {
         open()
+        removeRetiredMealKeys()
         if isEmpty() {
             restoreFromKeychain()
         } else if keychainDate() == nil {
             mirror()
+        }
+    }
+
+    private func removeRetiredMealKeys() {
+        for service in ["Lift.OpenRouter", "Lift.Gemini"] {
+            let query: [String: Any] = [
+                kSecClass as String: kSecClassGenericPassword,
+                kSecAttrService as String: service,
+                kSecAttrAccount as String: "apiKey",
+            ]
+            SecItemDelete(query as CFDictionary)
         }
     }
 
